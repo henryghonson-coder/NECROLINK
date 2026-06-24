@@ -1,56 +1,85 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
-import { HOME } from "@/constants/testIds";
+import React from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import '@/App.css';
+import NLLayout from '@/components/NLLayout';
+import ProtectedRoute from '@/components/ProtectedRoute';
+import HomePage from '@/pages/HomePage';
+import NewsListPage from '@/pages/NewsListPage';
+import NewsDetailPage from '@/pages/NewsDetailPage';
+import EventsListPage from '@/pages/EventsListPage';
+import EventDetailPage from '@/pages/EventDetailPage';
+import LoginPage from '@/pages/LoginPage';
+import RegisterPage from '@/pages/RegisterPage';
+import ProfilePage from '@/pages/ProfilePage';
+import SettingsPage from '@/pages/SettingsPage';
+import MembersPage from '@/pages/MembersPage';
+import MemberDetailPage from '@/pages/MemberDetailPage';
+import StaffPage from '@/pages/StaffPage';
+import AdminDashboard from '@/pages/AdminDashboard';
+import AuthCallback from '@/pages/AuthCallback';
+import {
+    TournamentsPage,
+    LeaderboardPage,
+    TopUpPage,
+    GalleryPage,
+    RecruitmentPage,
+    ContactPage,
+} from '@/pages/StubPages';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
+function AppRouter() {
+    const location = useLocation();
+    // Handle Google OAuth session_id in URL fragment
+    if (location.hash?.includes('session_id=')) {
+        return <AuthCallback />;
     }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          data-testid={HOME.emergentLink}
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+    return (
+        <Routes>
+            <Route path="/auth/callback" element={<AuthCallback />} />
+            <Route element={<NLLayout />}>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/news" element={<NewsListPage />} />
+                <Route path="/news/:id" element={<NewsDetailPage />} />
+                <Route path="/events" element={<EventsListPage />} />
+                <Route path="/events/:id" element={<EventDetailPage />} />
+                <Route path="/tournaments" element={<TournamentsPage />} />
+                <Route path="/leaderboard" element={<LeaderboardPage />} />
+                <Route path="/members" element={<MembersPage />} />
+                <Route path="/members/:id" element={<MemberDetailPage />} />
+                <Route path="/topup" element={<TopUpPage />} />
+                <Route path="/gallery" element={<GalleryPage />} />
+                <Route path="/staff" element={<StaffPage />} />
+                <Route path="/recruitment" element={<RecruitmentPage />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route
+                    path="/profile"
+                    element={<ProtectedRoute><ProfilePage /></ProtectedRoute>}
+                />
+                <Route
+                    path="/settings"
+                    element={<ProtectedRoute><SettingsPage /></ProtectedRoute>}
+                />
+                <Route
+                    path="/admin"
+                    element={
+                        <ProtectedRoute role="admin"><AdminDashboard /></ProtectedRoute>
+                    }
+                />
+                <Route path="*" element={<HomePage />} />
+            </Route>
+        </Routes>
+    );
+}
 
 function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
-  );
+    return (
+        <div className="App">
+            <BrowserRouter>
+                <AppRouter />
+            </BrowserRouter>
+        </div>
+    );
 }
 
 export default App;
