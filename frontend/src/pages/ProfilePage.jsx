@@ -177,6 +177,8 @@ export default function ProfilePage() {
             <Tabs defaultValue="events" className="mt-8">
                 <TabsList className="bg-white/5 border border-white/10">
                     <TabsTrigger value="events" data-testid="profile-tab-events">My Events</TabsTrigger>
+                    <TabsTrigger value="tournaments" data-testid="profile-tab-tournaments">My Tournaments</TabsTrigger>
+                    <TabsTrigger value="orders" data-testid="profile-tab-orders">My Orders</TabsTrigger>
                     <TabsTrigger value="achievements" data-testid="profile-tab-achievements">Achievements</TabsTrigger>
                 </TabsList>
                 <TabsContent value="events" className="mt-4">
@@ -195,13 +197,102 @@ export default function ProfilePage() {
                         )}
                     </div>
                 </TabsContent>
+                <TabsContent value="tournaments" className="mt-4">
+                    <ProfileTournamentsList />
+                </TabsContent>
+                <TabsContent value="orders" className="mt-4">
+                    <ProfileOrdersList />
+                </TabsContent>
                 <TabsContent value="achievements" className="mt-4">
-                    <div className="nl-surface rounded-xl p-8 text-center">
-                        <Trophy className="h-8 w-8 text-[#ffd166] mx-auto mb-2" />
-                        <p className="text-white/70">Achievements unlock as you participate in events and tournaments.</p>
-                    </div>
+                    <ProfileAchievementsList />
                 </TabsContent>
             </Tabs>
+        </div>
+    );
+}
+
+function ProfileTournamentsList() {
+    const { data } = useQuery({
+        queryKey: ['my-tournaments'],
+        queryFn: async () => (await api.get('/me/tournaments')).data,
+    });
+    const items = data?.items || [];
+    if (!items.length) {
+        return <div className="text-center text-white/55 nl-surface rounded-xl p-8">No tournament participation yet.</div>;
+    }
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {items.map((tm) => (
+                <div key={tm.id} className="nl-surface rounded-xl p-4">
+                    <div className="font-[Space_Grotesk] font-semibold text-white">{tm.team_name}</div>
+                    <div className="text-xs text-white/55 mt-1">{tm.tournament?.title || 'Tournament'}</div>
+                    <div className="flex items-center gap-3 mt-2 text-xs">
+                        <span className="text-[#2dffb7]">{tm.wins}W</span>
+                        <span className="text-[#ff3b6b]">{tm.losses}L</span>
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+function ProfileOrdersList() {
+    const { data } = useQuery({
+        queryKey: ['my-orders'],
+        queryFn: async () => (await api.get('/me/orders')).data,
+    });
+    const items = data?.items || [];
+    if (!items.length) {
+        return <div className="text-center text-white/55 nl-surface rounded-xl p-8">No purchases yet.</div>;
+    }
+    return (
+        <div className="nl-surface rounded-xl divide-y divide-white/5">
+            {items.map((o) => (
+                <div key={o.id} className="p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <div className="text-white font-medium">{o.product_name}</div>
+                        <div className="text-[11px] text-white/45">{formatRelative(o.created_at)}</div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <span data-mono className="font-mono text-sm text-white/80">${o.amount?.toFixed?.(2) || o.amount}</span>
+                        <Badge variant="outline" className={`text-[10px] uppercase tracking-wider ${o.payment_status === 'paid' ? 'border-[#2dffb7]/40 text-[#2dffb7]' : 'border-[#ffd166]/40 text-[#ffd166]'}`}>
+                            {o.payment_status}
+                        </Badge>
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+function ProfileAchievementsList() {
+    const { data } = useQuery({
+        queryKey: ['my-achievements'],
+        queryFn: async () => (await api.get('/me/achievements')).data,
+    });
+    const items = data?.items || [];
+    if (!items.length) {
+        return (
+            <div className="nl-surface rounded-xl p-8 text-center">
+                <Trophy className="h-8 w-8 text-[#ffd166] mx-auto mb-2" />
+                <p className="text-white/70">Achievements unlock as you participate in events and tournaments.</p>
+            </div>
+        );
+    }
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {items.map((a) => (
+                <div key={a.id} className="nl-surface rounded-xl p-5 flex items-start gap-3">
+                    <div className="h-10 w-10 rounded-lg bg-[#ffd166]/15 border border-[#ffd166]/30 flex items-center justify-center shrink-0">
+                        <Trophy className="h-5 w-5 text-[#ffd166]" />
+                    </div>
+                    <div>
+                        <div className="font-[Space_Grotesk] font-semibold text-white">{a.title}</div>
+                        <div className="text-xs text-white/60 mt-1">{a.description}</div>
+                        <div className="text-[10px] text-white/40 mt-2">{formatRelative(a.awarded_at)}</div>
+                    </div>
+                </div>
+            ))}
         </div>
     );
 }

@@ -14,9 +14,6 @@ function makeStub(title, hint) {
     };
 }
 
-export const TournamentsPage = makeStub('Tournaments', 'Compete in NECROLINK tournaments — brackets, matches, and prize pools.');
-export const LeaderboardPage = makeStub('Leaderboard', 'Top players, MVPs, and most active community members.');
-export const TopUpPage = makeStub('Top-Up Center', 'Diamonds, Weekly Pass, Starlight Membership, and Event Passes.');
 export const GalleryPage = makeStub('Gallery', 'Event highlights, tournament photos, and community moments.');
 export const RecruitmentPage = makeStub('Recruitment', 'Apply to join NECROLINK and represent the community.');
 export const ContactPage = makeStub('Contact', 'Get in touch with the NECROLINK team.');

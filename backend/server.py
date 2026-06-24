@@ -501,6 +501,43 @@ async def seed_demo_data():
         log.info("✓ Seeded %s default events", len(events))
 
 
+async def seed_products():
+    if await db.products.count_documents({}) > 0:
+        return
+    products = [
+        {"id": new_id("prod"), "name": "86 Diamonds", "description": "Starter diamond pack", "price": 1.99, "currency": "usd",
+         "category": "diamonds", "diamonds": 86, "bonus": None,
+         "image_url": "https://images.unsplash.com/photo-1614729939124-032f0b56c9ce?w=600&q=80",
+         "is_active": True, "featured": False, "created_at": now_iso()},
+        {"id": new_id("prod"), "name": "172 Diamonds", "description": "Popular daily pick", "price": 3.99, "currency": "usd",
+         "category": "diamonds", "diamonds": 172, "bonus": "+8 bonus",
+         "image_url": "https://images.unsplash.com/photo-1614729939124-032f0b56c9ce?w=600&q=80",
+         "is_active": True, "featured": True, "created_at": now_iso()},
+        {"id": new_id("prod"), "name": "706 Diamonds", "description": "Best value mid pack", "price": 14.99, "currency": "usd",
+         "category": "diamonds", "diamonds": 706, "bonus": "+40 bonus",
+         "image_url": "https://images.unsplash.com/photo-1614729939124-032f0b56c9ce?w=600&q=80",
+         "is_active": True, "featured": True, "created_at": now_iso()},
+        {"id": new_id("prod"), "name": "1412 Diamonds", "description": "Skin hunter pack", "price": 29.99, "currency": "usd",
+         "category": "diamonds", "diamonds": 1412, "bonus": "+90 bonus",
+         "image_url": "https://images.unsplash.com/photo-1614729939124-032f0b56c9ce?w=600&q=80",
+         "is_active": True, "featured": False, "created_at": now_iso()},
+        {"id": new_id("prod"), "name": "Weekly Pass", "description": "7 days of weekly diamond rewards.", "price": 4.99, "currency": "usd",
+         "category": "weekly_pass", "diamonds": None, "bonus": "Daily rewards",
+         "image_url": "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&q=80",
+         "is_active": True, "featured": True, "created_at": now_iso()},
+        {"id": new_id("prod"), "name": "Starlight Membership", "description": "Monthly Starlight benefits, skins, and rewards.", "price": 9.99, "currency": "usd",
+         "category": "starlight", "diamonds": None, "bonus": "Free monthly skin",
+         "image_url": "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&q=80",
+         "is_active": True, "featured": True, "created_at": now_iso()},
+        {"id": new_id("prod"), "name": "Event Pass — Friday Night Clash", "description": "Access to event-exclusive rewards.", "price": 2.49, "currency": "usd",
+         "category": "event_pass", "diamonds": None, "bonus": "Event-only rewards",
+         "image_url": "https://images.pexels.com/photos/14266493/pexels-photo-14266493.jpeg?auto=compress&w=600",
+         "is_active": True, "featured": False, "created_at": now_iso()},
+    ]
+    await db.products.insert_many(products)
+    log.info("✓ Seeded %s default Top-Up products", len(products))
+
+
 # =========================================================
 # Scraping Helpers
 # =========================================================
@@ -1286,6 +1323,671 @@ async def stats_overview(user: dict = Depends(require_permission("stats.view")))
 
 
 # =========================================================
+# TOURNAMENTS
+# =========================================================
+TOURNAMENT_FORMATS = ["single_elimination", "double_elimination", "round_robin"]
+
+
+class TournamentCreateReq(BaseDoc):
+    title: str = Field(min_length=3, max_length=200)
+    description: str = Field(min_length=5)
+    banner_url: Optional[str] = None
+    format: str = "single_elimination"
+    region: Optional[str] = "Global"
+    prize_pool: Optional[str] = ""
+    max_teams: int = Field(default=8, ge=2, le=128)
+    starts_at: str
+    ends_at: Optional[str] = None
+    rules: Optional[str] = ""
+    stream_url: Optional[str] = None
+    featured: bool = False
+
+
+class TournamentUpdateReq(BaseDoc):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    banner_url: Optional[str] = None
+    format: Optional[str] = None
+    region: Optional[str] = None
+    prize_pool: Optional[str] = None
+    max_teams: Optional[int] = None
+    starts_at: Optional[str] = None
+    ends_at: Optional[str] = None
+    rules: Optional[str] = None
+    stream_url: Optional[str] = None
+    featured: Optional[bool] = None
+    status: Optional[str] = None  # upcoming|registration_open|live|completed|cancelled
+
+
+class TeamRegisterReq(BaseDoc):
+    team_name: str = Field(min_length=2, max_length=64)
+    captain_mlbb_id: Optional[str] = None
+    roster: List[str] = []  # usernames or MLBB IDs
+
+
+class MatchResultReq(BaseDoc):
+    score_a: int = Field(ge=0)
+    score_b: int = Field(ge=0)
+    mvp_user_id: Optional[str] = None
+
+
+@api.get("/tournaments")
+async def list_tournaments(
+    status_filter: Optional[str] = Query(None, alias="status"),
+    featured: Optional[bool] = None,
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+):
+    filt: Dict[str, Any] = {}
+    if status_filter:
+        filt["status"] = status_filter
+    if featured is not None:
+        filt["featured"] = featured
+    cursor = db.tournaments.find(filt, {"_id": 0}).sort("starts_at", -1).skip(offset).limit(limit)
+    items = [d async for d in cursor]
+    for it in items:
+        it["team_count"] = await db.tournament_teams.count_documents({"tournament_id": it["id"]})
+    return {"items": items, "total": await db.tournaments.count_documents(filt)}
+
+
+@api.get("/tournaments/{tid}")
+async def get_tournament(tid: str):
+    t = await db.tournaments.find_one({"id": tid}, {"_id": 0})
+    if not t:
+        raise HTTPException(404, "Tournament not found")
+    teams = await db.tournament_teams.find({"tournament_id": tid}, {"_id": 0}).to_list(500)
+    matches = await db.tournament_matches.find({"tournament_id": tid}, {"_id": 0}).sort("round", 1).to_list(500)
+    t["teams"] = teams
+    t["matches"] = matches
+    t["team_count"] = len(teams)
+    return t
+
+
+@api.post("/tournaments")
+async def create_tournament(req: TournamentCreateReq, user: dict = Depends(require_permission("tournaments.create"))):
+    if req.format not in TOURNAMENT_FORMATS:
+        raise HTTPException(400, f"Invalid format. Use one of {TOURNAMENT_FORMATS}")
+    t = {
+        "id": new_id("tourney"),
+        **req.model_dump(),
+        "status": "registration_open",
+        "author_id": user["user_id"],
+        "created_at": now_iso(),
+    }
+    await db.tournaments.insert_one(t)
+    return _doc(t)
+
+
+@api.put("/tournaments/{tid}")
+async def update_tournament(tid: str, req: TournamentUpdateReq, user: dict = Depends(require_permission("tournaments.edit"))):
+    updates = {k: v for k, v in req.model_dump(exclude_unset=True).items() if v is not None}
+    if not updates:
+        return {"ok": True}
+    res = await db.tournaments.update_one({"id": tid}, {"$set": updates})
+    if not res.matched_count:
+        raise HTTPException(404, "Tournament not found")
+    return await db.tournaments.find_one({"id": tid}, {"_id": 0})
+
+
+@api.delete("/tournaments/{tid}")
+async def delete_tournament(tid: str, user: dict = Depends(require_permission("tournaments.delete"))):
+    res = await db.tournaments.delete_one({"id": tid})
+    if not res.deleted_count:
+        raise HTTPException(404, "Tournament not found")
+    await db.tournament_teams.delete_many({"tournament_id": tid})
+    await db.tournament_matches.delete_many({"tournament_id": tid})
+    return {"ok": True}
+
+
+@api.post("/tournaments/{tid}/register")
+async def register_team(tid: str, req: TeamRegisterReq, user: dict = Depends(require_user)):
+    t = await db.tournaments.find_one({"id": tid}, {"_id": 0})
+    if not t:
+        raise HTTPException(404, "Tournament not found")
+    if t.get("status") not in ("registration_open", "upcoming"):
+        raise HTTPException(400, f"Registration is closed (status={t.get('status')})")
+    count = await db.tournament_teams.count_documents({"tournament_id": tid})
+    if count >= t.get("max_teams", 8):
+        raise HTTPException(400, "Tournament is full")
+    existing = await db.tournament_teams.find_one({"tournament_id": tid, "captain_id": user["user_id"]}, {"_id": 0})
+    if existing:
+        raise HTTPException(400, "You already registered a team")
+    team = {
+        "id": new_id("team"),
+        "tournament_id": tid,
+        "team_name": req.team_name,
+        "captain_id": user["user_id"],
+        "captain_username": user.get("username"),
+        "captain_avatar": user.get("avatar_url"),
+        "captain_mlbb_id": req.captain_mlbb_id or user.get("mlbb_id"),
+        "roster": req.roster,
+        "wins": 0,
+        "losses": 0,
+        "registered_at": now_iso(),
+    }
+    await db.tournament_teams.insert_one(team)
+    return _doc(team)
+
+
+@api.delete("/tournaments/{tid}/teams/{team_id}")
+async def remove_team(tid: str, team_id: str, user: dict = Depends(require_user)):
+    team = await db.tournament_teams.find_one({"id": team_id}, {"_id": 0})
+    if not team:
+        raise HTTPException(404, "Team not found")
+    is_captain = team.get("captain_id") == user["user_id"]
+    is_admin = has_permission(user, "tournaments.manage_registrations")
+    if not (is_captain or is_admin):
+        raise HTTPException(403, "Not allowed")
+    await db.tournament_teams.delete_one({"id": team_id})
+    return {"ok": True}
+
+
+def _build_single_elim_bracket(team_ids: List[str], tournament_id: str) -> List[dict]:
+    """Generate first-round matches for single elimination. Power-of-two assumed; pad with BYE."""
+    import math
+    n = len(team_ids)
+    if n < 2:
+        return []
+    pow2 = 1
+    while pow2 < n:
+        pow2 *= 2
+    padded = list(team_ids) + [None] * (pow2 - n)
+    matches = []
+    total_rounds = int(math.log2(pow2))
+    # round 1 matches
+    for i in range(0, pow2, 2):
+        a = padded[i]
+        b = padded[i + 1]
+        winner = None
+        score_a = 0
+        score_b = 0
+        status_v = "scheduled"
+        if a is None and b is not None:
+            winner = b
+            status_v = "bye"
+        elif b is None and a is not None:
+            winner = a
+            status_v = "bye"
+        elif a is None and b is None:
+            status_v = "bye"
+        matches.append({
+            "id": new_id("match"),
+            "tournament_id": tournament_id,
+            "round": 1,
+            "match_index": i // 2,
+            "team_a_id": a,
+            "team_b_id": b,
+            "score_a": score_a,
+            "score_b": score_b,
+            "winner_team_id": winner,
+            "mvp_user_id": None,
+            "status": status_v,
+            "scheduled_at": None,
+            "created_at": now_iso(),
+        })
+    # placeholder rounds 2..total_rounds
+    prev_count = pow2 // 2
+    for r in range(2, total_rounds + 1):
+        cur = prev_count // 2
+        for i in range(cur):
+            matches.append({
+                "id": new_id("match"),
+                "tournament_id": tournament_id,
+                "round": r,
+                "match_index": i,
+                "team_a_id": None,
+                "team_b_id": None,
+                "score_a": 0,
+                "score_b": 0,
+                "winner_team_id": None,
+                "mvp_user_id": None,
+                "status": "pending",
+                "scheduled_at": None,
+                "created_at": now_iso(),
+            })
+        prev_count = cur
+    return matches
+
+
+@api.post("/tournaments/{tid}/generate-bracket")
+async def generate_bracket(tid: str, user: dict = Depends(require_permission("tournaments.manage_brackets"))):
+    t = await db.tournaments.find_one({"id": tid}, {"_id": 0})
+    if not t:
+        raise HTTPException(404, "Tournament not found")
+    # Clear existing matches
+    await db.tournament_matches.delete_many({"tournament_id": tid})
+    teams = await db.tournament_teams.find({"tournament_id": tid}, {"_id": 0}).to_list(500)
+    if len(teams) < 2:
+        raise HTTPException(400, "Need at least 2 teams")
+    team_ids = [t_["id"] for t_ in teams]
+    matches = _build_single_elim_bracket(team_ids, tid)
+    if matches:
+        await db.tournament_matches.insert_many(matches)
+    await db.tournaments.update_one({"id": tid}, {"$set": {"status": "live"}})
+    # Auto-advance BYE winners
+    await _advance_byes(tid)
+    return {"ok": True, "matches": len(matches)}
+
+
+async def _advance_byes(tid: str):
+    matches = await db.tournament_matches.find({"tournament_id": tid}, {"_id": 0}).sort("round", 1).to_list(500)
+    for m in matches:
+        if m["status"] == "bye" and m["winner_team_id"]:
+            await _propagate_winner(tid, m)
+
+
+async def _propagate_winner(tid: str, match: dict):
+    next_round = match["round"] + 1
+    next_index = match["match_index"] // 2
+    slot = "team_a_id" if match["match_index"] % 2 == 0 else "team_b_id"
+    upd = await db.tournament_matches.find_one(
+        {"tournament_id": tid, "round": next_round, "match_index": next_index},
+        {"_id": 0},
+    )
+    if not upd:
+        return
+    await db.tournament_matches.update_one(
+        {"id": upd["id"]}, {"$set": {slot: match["winner_team_id"], "status": "scheduled" if upd.get("team_a_id") or upd.get("team_b_id") else upd["status"]}}
+    )
+
+
+@api.put("/tournaments/{tid}/matches/{match_id}/result")
+async def submit_match_result(tid: str, match_id: str, req: MatchResultReq, user: dict = Depends(require_permission("tournaments.manage_brackets"))):
+    match = await db.tournament_matches.find_one({"id": match_id, "tournament_id": tid}, {"_id": 0})
+    if not match:
+        raise HTTPException(404, "Match not found")
+    if req.score_a == req.score_b:
+        raise HTTPException(400, "Match must have a winner (no ties)")
+    winner_id = match["team_a_id"] if req.score_a > req.score_b else match["team_b_id"]
+    loser_id = match["team_b_id"] if req.score_a > req.score_b else match["team_a_id"]
+    if not winner_id:
+        raise HTTPException(400, "Match has no teams assigned")
+    update = {
+        "score_a": req.score_a,
+        "score_b": req.score_b,
+        "winner_team_id": winner_id,
+        "mvp_user_id": req.mvp_user_id,
+        "status": "completed",
+        "completed_at": now_iso(),
+    }
+    await db.tournament_matches.update_one({"id": match_id}, {"$set": update})
+    if winner_id:
+        await db.tournament_teams.update_one({"id": winner_id}, {"$inc": {"wins": 1}})
+    if loser_id:
+        await db.tournament_teams.update_one({"id": loser_id}, {"$inc": {"losses": 1}})
+    # Propagate winner
+    refreshed = {**match, **update}
+    await _propagate_winner(tid, refreshed)
+    # Check if tournament complete (final round = max round; only one match in it)
+    all_matches = await db.tournament_matches.find({"tournament_id": tid}, {"_id": 0}).to_list(500)
+    max_round = max(m["round"] for m in all_matches)
+    final = next((m for m in all_matches if m["round"] == max_round and m["match_index"] == 0), None)
+    if final and final["status"] == "completed":
+        await db.tournaments.update_one({"id": tid}, {"$set": {"status": "completed", "champion_team_id": final["winner_team_id"], "completed_at": now_iso()}})
+        # Award achievement to champion captain
+        champ_team = await db.tournament_teams.find_one({"id": final["winner_team_id"]}, {"_id": 0})
+        if champ_team:
+            await _award_achievement(champ_team["captain_id"], "Tournament Champion", f"Won the {await _get_tournament_title(tid)}", "trophy")
+    # Mvp achievement
+    if req.mvp_user_id:
+        await _award_achievement(req.mvp_user_id, "MVP", "Earned MVP in a tournament match", "star")
+    return {"ok": True}
+
+
+async def _get_tournament_title(tid: str) -> str:
+    t = await db.tournaments.find_one({"id": tid}, {"_id": 0})
+    return (t or {}).get("title", "tournament")
+
+
+@api.get("/me/tournaments")
+async def my_tournaments(user: dict = Depends(require_user)):
+    teams = await db.tournament_teams.find({"captain_id": user["user_id"]}, {"_id": 0}).sort("registered_at", -1).to_list(200)
+    tids = list({t["tournament_id"] for t in teams})
+    ts = {}
+    if tids:
+        async for d in db.tournaments.find({"id": {"$in": tids}}, {"_id": 0}):
+            ts[d["id"]] = d
+    for tm in teams:
+        tm["tournament"] = ts.get(tm["tournament_id"])
+    return {"items": teams}
+
+
+# =========================================================
+# TOP-UP CENTER / PRODUCTS / PAYMENTS
+# =========================================================
+class ProductCreateReq(BaseDoc):
+    name: str
+    description: Optional[str] = ""
+    price: float = Field(gt=0)
+    currency: str = "usd"
+    category: str = "diamonds"  # diamonds|weekly_pass|starlight|event_pass|other
+    image_url: Optional[str] = None
+    bonus: Optional[str] = ""
+    diamonds: Optional[int] = None
+    is_active: bool = True
+    featured: bool = False
+
+
+class ProductUpdateReq(BaseDoc):
+    name: Optional[str] = None
+    description: Optional[str] = None
+    price: Optional[float] = None
+    currency: Optional[str] = None
+    category: Optional[str] = None
+    image_url: Optional[str] = None
+    bonus: Optional[str] = None
+    diamonds: Optional[int] = None
+    is_active: Optional[bool] = None
+    featured: Optional[bool] = None
+
+
+class CheckoutInitReq(BaseDoc):
+    product_id: str
+    mlbb_id: Optional[str] = None
+    origin_url: str  # frontend origin from window.location.origin
+
+
+@api.get("/products")
+async def list_products(active_only: bool = True, category: Optional[str] = None):
+    filt: Dict[str, Any] = {}
+    if active_only:
+        filt["is_active"] = True
+    if category:
+        filt["category"] = category
+    cursor = db.products.find(filt, {"_id": 0}).sort([("featured", -1), ("price", 1)])
+    items = [d async for d in cursor]
+    return {"items": items}
+
+
+@api.get("/products/{pid}")
+async def get_product(pid: str):
+    p = await db.products.find_one({"id": pid}, {"_id": 0})
+    if not p:
+        raise HTTPException(404, "Product not found")
+    return p
+
+
+@api.post("/products")
+async def create_product(req: ProductCreateReq, user: dict = Depends(require_permission("store.create_product"))):
+    p = {
+        "id": new_id("prod"),
+        **req.model_dump(),
+        "created_at": now_iso(),
+    }
+    await db.products.insert_one(p)
+    return _doc(p)
+
+
+@api.put("/products/{pid}")
+async def update_product(pid: str, req: ProductUpdateReq, user: dict = Depends(require_permission("store.edit_product"))):
+    updates = {k: v for k, v in req.model_dump(exclude_unset=True).items() if v is not None}
+    if not updates:
+        return {"ok": True}
+    res = await db.products.update_one({"id": pid}, {"$set": updates})
+    if not res.matched_count:
+        raise HTTPException(404, "Product not found")
+    return await db.products.find_one({"id": pid}, {"_id": 0})
+
+
+@api.delete("/products/{pid}")
+async def delete_product(pid: str, user: dict = Depends(require_permission("store.delete_product"))):
+    res = await db.products.delete_one({"id": pid})
+    if not res.deleted_count:
+        raise HTTPException(404, "Product not found")
+    return {"ok": True}
+
+
+@api.post("/payments/checkout")
+async def create_checkout(req: CheckoutInitReq, request: Request, user: dict = Depends(require_user)):
+    """Create a Stripe checkout session for the given product."""
+    product = await db.products.find_one({"id": req.product_id, "is_active": True}, {"_id": 0})
+    if not product:
+        raise HTTPException(404, "Product not available")
+    try:
+        from emergentintegrations.payments.stripe.checkout import (
+            StripeCheckout, CheckoutSessionRequest,
+        )
+    except Exception as e:
+        raise HTTPException(500, f"Payment library not available: {e}")
+
+    if not STRIPE_API_KEY:
+        raise HTTPException(500, "Stripe not configured")
+
+    host_url = str(request.base_url).rstrip("/")
+    webhook_url = f"{host_url}/api/webhook/stripe"
+    sc = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
+
+    origin = req.origin_url.rstrip("/")
+    success_url = f"{origin}/topup/success?session_id={{CHECKOUT_SESSION_ID}}"
+    cancel_url = f"{origin}/topup"
+
+    metadata = {
+        "user_id": user["user_id"],
+        "username": user.get("username") or "",
+        "product_id": product["id"],
+        "product_name": product["name"],
+        "mlbb_id": req.mlbb_id or user.get("mlbb_id") or "",
+    }
+
+    cs_req = CheckoutSessionRequest(
+        amount=float(product["price"]),
+        currency=product.get("currency", "usd"),
+        success_url=success_url,
+        cancel_url=cancel_url,
+        metadata=metadata,
+    )
+    try:
+        session = await sc.create_checkout_session(cs_req)
+    except Exception as e:
+        log.exception("Stripe checkout error")
+        raise HTTPException(502, f"Payment provider error: {e}")
+
+    # Persist transaction record
+    txn = {
+        "id": new_id("txn"),
+        "session_id": session.session_id,
+        "user_id": user["user_id"],
+        "username": user.get("username"),
+        "product_id": product["id"],
+        "product_name": product["name"],
+        "amount": float(product["price"]),
+        "currency": product.get("currency", "usd"),
+        "mlbb_id": req.mlbb_id or user.get("mlbb_id") or "",
+        "status": "initiated",
+        "payment_status": "unpaid",
+        "metadata": metadata,
+        "created_at": now_iso(),
+    }
+    await db.payment_transactions.insert_one(txn)
+
+    return {"checkout_url": session.url, "session_id": session.session_id}
+
+
+@api.get("/payments/status/{session_id}")
+async def payment_status(session_id: str, user: dict = Depends(require_user)):
+    """Poll checkout session status. Updates DB once on success/expiration."""
+    txn = await db.payment_transactions.find_one({"session_id": session_id}, {"_id": 0})
+    if not txn:
+        raise HTTPException(404, "Transaction not found")
+    if txn["user_id"] != user["user_id"] and user.get("role") not in ("owner", "leader") and not has_permission(user, "store.manage_orders"):
+        raise HTTPException(403, "Not allowed")
+
+    # If terminal state, return cached
+    if txn.get("payment_status") in ("paid", "expired", "failed"):
+        return {
+            "status": txn.get("status"),
+            "payment_status": txn.get("payment_status"),
+            "amount_total": int(txn.get("amount", 0) * 100),
+            "currency": txn.get("currency"),
+        }
+
+    try:
+        from emergentintegrations.payments.stripe.checkout import StripeCheckout
+    except Exception:
+        return {"status": txn.get("status"), "payment_status": txn.get("payment_status")}
+
+    host_url = "http://localhost:8001"  # internal call ok; webhook URL not used for status
+    sc = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=f"{host_url}/api/webhook/stripe")
+    try:
+        status_obj = await sc.get_checkout_status(session_id)
+    except Exception as e:
+        log.warning("Stripe status check failed: %s", e)
+        return {"status": txn.get("status"), "payment_status": txn.get("payment_status")}
+
+    new_payment_status = status_obj.payment_status
+    new_status = status_obj.status
+
+    update: Dict[str, Any] = {
+        "payment_status": new_payment_status,
+        "status": new_status,
+        "amount_total": status_obj.amount_total,
+        "updated_at": now_iso(),
+    }
+    # Idempotent: do not double-fulfill
+    if new_payment_status == "paid" and txn.get("payment_status") != "paid":
+        update["fulfilled_at"] = now_iso()
+        # Award purchase achievement (only once per user)
+        await _award_achievement(txn["user_id"], "Top-Up Backer", "Supported the platform via Top-Up", "gem", once=True)
+    await db.payment_transactions.update_one({"session_id": session_id}, {"$set": update})
+
+    return {
+        "status": new_status,
+        "payment_status": new_payment_status,
+        "amount_total": status_obj.amount_total,
+        "currency": status_obj.currency,
+    }
+
+
+@api.post("/webhook/stripe")
+async def stripe_webhook(request: Request):
+    """Handle Stripe webhook for payment status updates."""
+    try:
+        from emergentintegrations.payments.stripe.checkout import StripeCheckout
+    except Exception:
+        return {"ok": False}
+    body = await request.body()
+    sig = request.headers.get("Stripe-Signature", "")
+    host_url = str(request.base_url).rstrip("/")
+    sc = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=f"{host_url}/api/webhook/stripe")
+    try:
+        ev = await sc.handle_webhook(body, sig)
+    except Exception as e:
+        log.warning("Webhook parse failed: %s", e)
+        return {"ok": False}
+    if ev.session_id:
+        txn = await db.payment_transactions.find_one({"session_id": ev.session_id}, {"_id": 0})
+        if txn and txn.get("payment_status") != "paid" and ev.payment_status == "paid":
+            await db.payment_transactions.update_one(
+                {"session_id": ev.session_id},
+                {"$set": {"payment_status": "paid", "status": "complete", "fulfilled_at": now_iso(), "webhook_event_type": ev.event_type}},
+            )
+            await _award_achievement(txn["user_id"], "Top-Up Backer", "Supported the platform via Top-Up", "gem", once=True)
+    return {"ok": True}
+
+
+@api.get("/me/orders")
+async def my_orders(user: dict = Depends(require_user)):
+    cursor = db.payment_transactions.find({"user_id": user["user_id"]}, {"_id": 0}).sort("created_at", -1).limit(50)
+    items = [d async for d in cursor]
+    return {"items": items}
+
+
+@api.get("/admin/orders")
+async def admin_orders(user: dict = Depends(require_permission("store.manage_orders"))):
+    cursor = db.payment_transactions.find({}, {"_id": 0}).sort("created_at", -1).limit(200)
+    items = [d async for d in cursor]
+    return {"items": items}
+
+
+# =========================================================
+# LEADERBOARD
+# =========================================================
+@api.get("/leaderboard")
+async def leaderboard(kind: str = "active", limit: int = Query(20, ge=1, le=100)):
+    """Aggregated leaderboard.
+    kind: active | events | tournaments | mvp
+    """
+    if kind == "events":
+        pipeline = [
+            {"$match": {"status": "approved"}},
+            {"$group": {"_id": "$user_id", "count": {"$sum": 1}, "username": {"$last": "$username"}, "avatar": {"$last": "$avatar_url"}}},
+            {"$sort": {"count": -1}},
+            {"$limit": limit},
+        ]
+        rows = [r async for r in db.event_registrations.aggregate(pipeline)]
+        return {"kind": kind, "items": [{"user_id": r["_id"], "username": r["username"], "avatar_url": r.get("avatar"), "value": r["count"], "label": "Events Joined"} for r in rows]}
+    if kind == "tournaments":
+        pipeline = [
+            {"$group": {"_id": "$captain_id", "wins": {"$sum": "$wins"}, "losses": {"$sum": "$losses"}, "username": {"$last": "$captain_username"}, "avatar": {"$last": "$captain_avatar"}}},
+            {"$sort": {"wins": -1, "losses": 1}},
+            {"$limit": limit},
+        ]
+        rows = [r async for r in db.tournament_teams.aggregate(pipeline)]
+        return {"kind": kind, "items": [{"user_id": r["_id"], "username": r["username"], "avatar_url": r.get("avatar"), "value": r["wins"], "label": f"Wins ({r['wins']}W / {r['losses']}L)"} for r in rows]}
+    if kind == "mvp":
+        pipeline = [
+            {"$match": {"mvp_user_id": {"$ne": None}}},
+            {"$group": {"_id": "$mvp_user_id", "count": {"$sum": 1}}},
+            {"$sort": {"count": -1}},
+            {"$limit": limit},
+        ]
+        rows = [r async for r in db.tournament_matches.aggregate(pipeline)]
+        # enrich with username
+        uids = [r["_id"] for r in rows]
+        users = {u["user_id"]: u async for u in db.users.find({"user_id": {"$in": uids}}, {"_id": 0})}
+        return {"kind": kind, "items": [{"user_id": r["_id"], "username": users.get(r["_id"], {}).get("username"), "avatar_url": users.get(r["_id"], {}).get("avatar_url"), "value": r["count"], "label": "MVP Awards"} for r in rows]}
+    # default: active = events+tournaments combined approximation
+    event_pipe = [
+        {"$match": {"status": "approved"}},
+        {"$group": {"_id": "$user_id", "count": {"$sum": 1}, "username": {"$last": "$username"}, "avatar": {"$last": "$avatar_url"}}},
+    ]
+    counts: Dict[str, dict] = {}
+    async for r in db.event_registrations.aggregate(event_pipe):
+        counts[r["_id"]] = {"user_id": r["_id"], "username": r["username"], "avatar_url": r.get("avatar"), "value": r["count"], "label": "Activity"}
+    tour_pipe = [
+        {"$group": {"_id": "$captain_id", "wins": {"$sum": "$wins"}, "username": {"$last": "$captain_username"}, "avatar": {"$last": "$captain_avatar"}}},
+    ]
+    async for r in db.tournament_teams.aggregate(tour_pipe):
+        if r["_id"] in counts:
+            counts[r["_id"]]["value"] += r["wins"]
+        else:
+            counts[r["_id"]] = {"user_id": r["_id"], "username": r["username"], "avatar_url": r.get("avatar"), "value": r["wins"], "label": "Activity"}
+    out = sorted(counts.values(), key=lambda x: x["value"], reverse=True)[:limit]
+    return {"kind": "active", "items": out}
+
+
+# =========================================================
+# ACHIEVEMENTS
+# =========================================================
+async def _award_achievement(user_id: str, title: str, description: str, icon: str = "trophy", once: bool = False):
+    if once:
+        existing = await db.achievements.find_one({"user_id": user_id, "title": title}, {"_id": 0})
+        if existing:
+            return False
+    doc = {
+        "id": new_id("ach"),
+        "user_id": user_id,
+        "title": title,
+        "description": description,
+        "icon": icon,
+        "awarded_at": now_iso(),
+    }
+    await db.achievements.insert_one(doc)
+    return True
+
+
+@api.get("/users/{user_id}/achievements")
+async def get_user_achievements(user_id: str):
+    items = [d async for d in db.achievements.find({"user_id": user_id}, {"_id": 0}).sort("awarded_at", -1)]
+    return {"items": items}
+
+
+@api.get("/me/achievements")
+async def my_achievements(user: dict = Depends(require_user)):
+    return await get_user_achievements(user["user_id"])
+
+
+# =========================================================
 # HEALTH
 # =========================================================
 @api.get("/")
@@ -1317,6 +2019,7 @@ app.add_middleware(
 async def startup():
     await seed_owner()
     await seed_demo_data()
+    await seed_products()
     # Indexes
     await db.users.create_index("user_id", unique=True)
     await db.users.create_index("email", unique=True, sparse=True)
@@ -1328,6 +2031,14 @@ async def startup():
     await db.event_registrations.create_index("id", unique=True)
     await db.event_registrations.create_index([("event_id", 1), ("user_id", 1)], unique=True)
     await db.user_sessions.create_index("session_token", unique=True)
+    await db.tournaments.create_index("id", unique=True)
+    await db.tournament_teams.create_index("id", unique=True)
+    await db.tournament_teams.create_index([("tournament_id", 1), ("captain_id", 1)], unique=True)
+    await db.tournament_matches.create_index("id", unique=True)
+    await db.products.create_index("id", unique=True)
+    await db.payment_transactions.create_index("id", unique=True)
+    await db.payment_transactions.create_index("session_id", unique=True)
+    await db.achievements.create_index("id", unique=True)
     log.info("NECROLINK API startup complete")
 
 

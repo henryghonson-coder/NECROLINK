@@ -643,6 +643,363 @@ function EventEditorDialog({ open, onOpenChange, editing, onCreate, onUpdate }) 
     );
 }
 
+function TournamentsTab() {
+    const qc = useQueryClient();
+    const { has } = useAuth();
+    const [editing, setEditing] = useState(null);
+    const [open, setOpen] = useState(false);
+
+    const { data, isLoading } = useQuery({
+        queryKey: ['admin-tournaments'],
+        queryFn: async () => (await api.get('/tournaments', { params: { limit: 100 } })).data,
+    });
+
+    const create = useMutation({
+        mutationFn: async (payload) => (await api.post('/tournaments', payload)).data,
+        onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-tournaments'] }); toast.success('Tournament created'); setOpen(false); setEditing(null); },
+        onError: (e) => toast.error(e?.response?.data?.detail || 'Failed'),
+    });
+    const update = useMutation({
+        mutationFn: async ({ id, payload }) => (await api.put(`/tournaments/${id}`, payload)).data,
+        onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-tournaments'] }); toast.success('Saved'); setOpen(false); setEditing(null); },
+        onError: (e) => toast.error(e?.response?.data?.detail || 'Failed'),
+    });
+    const del = useMutation({
+        mutationFn: async (id) => (await api.delete(`/tournaments/${id}`)).data,
+        onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-tournaments'] }); toast.success('Deleted'); },
+    });
+
+    return (
+        <div>
+            <div className="flex items-center justify-end mb-4">
+                {has('tournaments.create') && (
+                    <Button data-testid="admin-create-tournament-button" onClick={() => { setEditing(null); setOpen(true); }} className="bg-[#b026ff] text-black hover:bg-[#7c3aed] font-semibold">
+                        <Plus className="h-4 w-4 mr-2" /> New Tournament
+                    </Button>
+                )}
+            </div>
+            {isLoading ? <NLLoadingState /> : (
+                <div className="nl-surface rounded-xl overflow-hidden">
+                    <div className="divide-y divide-white/5">
+                        {(data?.items || []).map((t) => (
+                            <div key={t.id} className="p-4 flex flex-col lg:flex-row lg:items-center gap-3">
+                                <div className="flex items-start gap-3 flex-1 min-w-0">
+                                    <div className="h-14 w-20 rounded-md bg-black/40 overflow-hidden shrink-0">
+                                        {t.banner_url && <img src={t.banner_url} alt="" className="w-full h-full object-cover" />}
+                                    </div>
+                                    <div className="min-w-0">
+                                        <Badge variant="outline" className="text-[10px] uppercase border-white/15 text-white/65">{t.status.replace('_', ' ')}</Badge>
+                                        <div className="text-white font-medium mt-1 line-clamp-1">{t.title}</div>
+                                        <div className="text-[11px] text-white/45 mt-0.5">{t.team_count || 0} / {t.max_teams} teams \u00b7 {t.region}</div>
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    {has('tournaments.edit') && (
+                                        <Button size="icon" variant="ghost" data-testid={`admin-tournament-edit-${t.id}`} className="hover:bg-white/5 text-white/55 hover:text-white" onClick={() => { setEditing(t); setOpen(true); }}>
+                                            <Pencil className="h-4 w-4" />
+                                        </Button>
+                                    )}
+                                    {has('tournaments.delete') && (
+                                        <Button size="icon" variant="ghost" data-testid={`admin-tournament-delete-${t.id}`} className="hover:bg-white/5 text-[#ff3b6b]" onClick={() => { if (window.confirm('Delete this tournament?')) del.mutate(t.id); }}>
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                        {(data?.items || []).length === 0 && <div className="p-8 text-center text-white/55 text-sm">No tournaments yet</div>}
+                    </div>
+                </div>
+            )}
+            <TournamentEditorDialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setEditing(null); }} editing={editing} onCreate={(p) => create.mutate(p)} onUpdate={(p) => update.mutate({ id: editing.id, payload: p })} />
+        </div>
+    );
+}
+
+function TournamentEditorDialog({ open, onOpenChange, editing, onCreate, onUpdate }) {
+    const future = new Date(Date.now() + 7 * 86400_000).toISOString().slice(0, 16);
+    const [form, setForm] = useState({ title: '', description: '', banner_url: '', format: 'single_elimination', region: 'Global', prize_pool: '', max_teams: 8, starts_at: future, ends_at: '', rules: '', stream_url: '', featured: false, status: 'registration_open' });
+    React.useEffect(() => {
+        if (editing) {
+            setForm({
+                title: editing.title || '', description: editing.description || '', banner_url: editing.banner_url || '',
+                format: editing.format || 'single_elimination', region: editing.region || 'Global', prize_pool: editing.prize_pool || '',
+                max_teams: editing.max_teams || 8, starts_at: editing.starts_at ? editing.starts_at.slice(0, 16) : future,
+                ends_at: editing.ends_at ? editing.ends_at.slice(0, 16) : '', rules: editing.rules || '',
+                stream_url: editing.stream_url || '', featured: !!editing.featured, status: editing.status || 'registration_open',
+            });
+        }
+    }, [editing, open, future]);
+
+    const submit = () => {
+        const payload = {
+            ...form,
+            max_teams: Number(form.max_teams),
+            starts_at: new Date(form.starts_at).toISOString(),
+            ends_at: form.ends_at ? new Date(form.ends_at).toISOString() : null,
+        };
+        if (!editing) { delete payload.status; onCreate(payload); } else { onUpdate(payload); }
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent className="bg-[#0a0a10] border-white/10 text-white max-w-2xl max-h-[88vh] overflow-y-auto">
+                <DialogHeader><DialogTitle>{editing ? 'Edit Tournament' : 'New Tournament'}</DialogTitle></DialogHeader>
+                <div className="space-y-4">
+                    <div>
+                        <Label className="text-white/70 text-xs uppercase tracking-widest">Title</Label>
+                        <Input data-testid="admin-tournament-title-input" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="bg-black/40 border-white/10 text-white mt-1.5" />
+                    </div>
+                    <div>
+                        <Label className="text-white/70 text-xs uppercase tracking-widest">Description</Label>
+                        <Textarea data-testid="admin-tournament-desc-input" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} className="bg-black/40 border-white/10 text-white mt-1.5" />
+                    </div>
+                    <div>
+                        <Label className="text-white/70 text-xs uppercase tracking-widest">Banner URL</Label>
+                        <Input data-testid="admin-tournament-banner-input" value={form.banner_url} onChange={(e) => setForm({ ...form, banner_url: e.target.value })} className="bg-black/40 border-white/10 text-white mt-1.5" placeholder="https://..." />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <Label className="text-white/70 text-xs uppercase tracking-widest">Format</Label>
+                            <Select value={form.format} onValueChange={(v) => setForm({ ...form, format: v })}>
+                                <SelectTrigger className="bg-black/40 border-white/10 text-white mt-1.5"><SelectValue /></SelectTrigger>
+                                <SelectContent className="bg-[#0a0a10] text-white border-white/10">
+                                    <SelectItem value="single_elimination">Single elimination</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div>
+                            <Label className="text-white/70 text-xs uppercase tracking-widest">Max Teams</Label>
+                            <Input data-testid="admin-tournament-max-input" type="number" value={form.max_teams} onChange={(e) => setForm({ ...form, max_teams: e.target.value })} className="bg-black/40 border-white/10 text-white mt-1.5" />
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <Label className="text-white/70 text-xs uppercase tracking-widest">Region</Label>
+                            <Input value={form.region} onChange={(e) => setForm({ ...form, region: e.target.value })} className="bg-black/40 border-white/10 text-white mt-1.5" />
+                        </div>
+                        <div>
+                            <Label className="text-white/70 text-xs uppercase tracking-widest">Prize Pool</Label>
+                            <Input value={form.prize_pool} onChange={(e) => setForm({ ...form, prize_pool: e.target.value })} className="bg-black/40 border-white/10 text-white mt-1.5" placeholder="$1,000" />
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <Label className="text-white/70 text-xs uppercase tracking-widest">Starts</Label>
+                            <Input data-testid="admin-tournament-starts-input" type="datetime-local" value={form.starts_at} onChange={(e) => setForm({ ...form, starts_at: e.target.value })} className="bg-black/40 border-white/10 text-white mt-1.5" />
+                        </div>
+                        <div>
+                            <Label className="text-white/70 text-xs uppercase tracking-widest">Ends (optional)</Label>
+                            <Input type="datetime-local" value={form.ends_at} onChange={(e) => setForm({ ...form, ends_at: e.target.value })} className="bg-black/40 border-white/10 text-white mt-1.5" />
+                        </div>
+                    </div>
+                    <div>
+                        <Label className="text-white/70 text-xs uppercase tracking-widest">Rules</Label>
+                        <Textarea value={form.rules} onChange={(e) => setForm({ ...form, rules: e.target.value })} rows={3} className="bg-black/40 border-white/10 text-white mt-1.5" />
+                    </div>
+                    <div className="flex items-center gap-6">
+                        <label className="flex items-center gap-2 cursor-pointer">
+                            <Switch checked={form.featured} onCheckedChange={(v) => setForm({ ...form, featured: v })} className="data-[state=checked]:bg-[#00d4ff]" />
+                            <span className="text-sm text-white/75">Featured</span>
+                        </label>
+                        {editing && (
+                            <div className="ml-auto">
+                                <Label className="text-white/70 text-xs uppercase tracking-widest mr-2">Status</Label>
+                                <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
+                                    <SelectTrigger className="bg-black/40 border-white/10 text-white inline-flex w-44"><SelectValue /></SelectTrigger>
+                                    <SelectContent className="bg-[#0a0a10] text-white border-white/10">
+                                        {['registration_open', 'upcoming', 'live', 'completed', 'cancelled'].map((s) => <SelectItem key={s} value={s}>{s.replace('_', ' ')}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        )}
+                    </div>
+                </div>
+                <DialogFooter>
+                    <Button data-testid="admin-tournament-save-button" onClick={submit} className="bg-[#00d4ff] hover:bg-[#2a7bff] text-black font-semibold">{editing ? 'Save' : 'Create'}</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+function ProductsTab() {
+    const qc = useQueryClient();
+    const { has } = useAuth();
+    const [editing, setEditing] = useState(null);
+    const [open, setOpen] = useState(false);
+    const { data, isLoading } = useQuery({
+        queryKey: ['admin-products'],
+        queryFn: async () => (await api.get('/products', { params: { active_only: false } })).data,
+    });
+    const create = useMutation({
+        mutationFn: async (p) => (await api.post('/products', p)).data,
+        onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-products'] }); toast.success('Product created'); setOpen(false); setEditing(null); },
+        onError: (e) => toast.error(e?.response?.data?.detail || 'Failed'),
+    });
+    const update = useMutation({
+        mutationFn: async ({ id, payload }) => (await api.put(`/products/${id}`, payload)).data,
+        onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-products'] }); toast.success('Saved'); setOpen(false); setEditing(null); },
+        onError: (e) => toast.error(e?.response?.data?.detail || 'Failed'),
+    });
+    const del = useMutation({
+        mutationFn: async (id) => (await api.delete(`/products/${id}`)).data,
+        onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-products'] }); toast.success('Deleted'); },
+    });
+    return (
+        <div>
+            <div className="flex items-center justify-end mb-4">
+                {has('store.create_product') && (
+                    <Button data-testid="admin-create-product-button" onClick={() => { setEditing(null); setOpen(true); }} className="bg-[#b026ff] text-black hover:bg-[#7c3aed] font-semibold">
+                        <Plus className="h-4 w-4 mr-2" /> New Product
+                    </Button>
+                )}
+            </div>
+            {isLoading ? <NLLoadingState /> : (
+                <div className="nl-surface rounded-xl overflow-hidden divide-y divide-white/5">
+                    {(data?.items || []).map((p) => (
+                        <div key={p.id} className="p-4 flex flex-col lg:flex-row lg:items-center gap-3">
+                            <div className="flex items-start gap-3 flex-1 min-w-0">
+                                <div className="h-14 w-20 rounded-md bg-black/40 overflow-hidden shrink-0">{p.image_url && <img src={p.image_url} alt="" className="w-full h-full object-cover" />}</div>
+                                <div className="min-w-0">
+                                    <div className="flex items-center gap-2">
+                                        <Badge variant="outline" className="text-[10px] uppercase border-white/15 text-white/65">{p.category}</Badge>
+                                        {p.featured && <Badge variant="outline" className="text-[10px] border-[#00d4ff]/40 text-[#00d4ff]">FEATURED</Badge>}
+                                        {!p.is_active && <Badge variant="outline" className="text-[10px] border-white/15 text-white/55">DISABLED</Badge>}
+                                    </div>
+                                    <div className="text-white font-medium mt-1">{p.name}</div>
+                                    <div className="text-[11px] text-white/45">${p.price?.toFixed?.(2)} {p.currency?.toUpperCase()}</div>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                {has('store.edit_product') && (
+                                    <Button size="icon" variant="ghost" data-testid={`admin-product-edit-${p.id}`} className="hover:bg-white/5 text-white/55 hover:text-white" onClick={() => { setEditing(p); setOpen(true); }}><Pencil className="h-4 w-4" /></Button>
+                                )}
+                                {has('store.delete_product') && (
+                                    <Button size="icon" variant="ghost" data-testid={`admin-product-delete-${p.id}`} className="hover:bg-white/5 text-[#ff3b6b]" onClick={() => { if (window.confirm('Delete?')) del.mutate(p.id); }}><Trash2 className="h-4 w-4" /></Button>
+                                )}
+                            </div>
+                        </div>
+                    ))}
+                    {(data?.items || []).length === 0 && <div className="p-8 text-center text-white/55 text-sm">No products yet</div>}
+                </div>
+            )}
+            <ProductEditorDialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setEditing(null); }} editing={editing} onCreate={(p) => create.mutate(p)} onUpdate={(p) => update.mutate({ id: editing.id, payload: p })} />
+        </div>
+    );
+}
+
+function ProductEditorDialog({ open, onOpenChange, editing, onCreate, onUpdate }) {
+    const [form, setForm] = useState({ name: '', description: '', price: 0, currency: 'usd', category: 'diamonds', image_url: '', bonus: '', diamonds: '', is_active: true, featured: false });
+    React.useEffect(() => {
+        if (editing) {
+            setForm({
+                name: editing.name || '', description: editing.description || '', price: editing.price || 0,
+                currency: editing.currency || 'usd', category: editing.category || 'diamonds',
+                image_url: editing.image_url || '', bonus: editing.bonus || '', diamonds: editing.diamonds || '',
+                is_active: editing.is_active !== false, featured: !!editing.featured,
+            });
+        } else {
+            setForm({ name: '', description: '', price: 0, currency: 'usd', category: 'diamonds', image_url: '', bonus: '', diamonds: '', is_active: true, featured: false });
+        }
+    }, [editing, open]);
+
+    const submit = () => {
+        const payload = {
+            ...form,
+            price: Number(form.price),
+            diamonds: form.diamonds === '' ? null : Number(form.diamonds),
+        };
+        if (!editing) onCreate(payload); else onUpdate(payload);
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent className="bg-[#0a0a10] border-white/10 text-white max-w-xl max-h-[88vh] overflow-y-auto">
+                <DialogHeader><DialogTitle>{editing ? 'Edit Product' : 'New Product'}</DialogTitle></DialogHeader>
+                <div className="space-y-4">
+                    <div>
+                        <Label className="text-white/70 text-xs uppercase tracking-widest">Name</Label>
+                        <Input data-testid="admin-product-name-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="bg-black/40 border-white/10 text-white mt-1.5" />
+                    </div>
+                    <div>
+                        <Label className="text-white/70 text-xs uppercase tracking-widest">Description</Label>
+                        <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={2} className="bg-black/40 border-white/10 text-white mt-1.5" />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <Label className="text-white/70 text-xs uppercase tracking-widest">Price (USD)</Label>
+                            <Input data-testid="admin-product-price-input" type="number" step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} className="bg-black/40 border-white/10 text-white mt-1.5" />
+                        </div>
+                        <div>
+                            <Label className="text-white/70 text-xs uppercase tracking-widest">Category</Label>
+                            <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
+                                <SelectTrigger data-testid="admin-product-category-select" className="bg-black/40 border-white/10 text-white mt-1.5"><SelectValue /></SelectTrigger>
+                                <SelectContent className="bg-[#0a0a10] text-white border-white/10">
+                                    {['diamonds', 'weekly_pass', 'starlight', 'event_pass', 'other'].map((c) => <SelectItem key={c} value={c}>{c.replace('_', ' ')}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div>
+                            <Label className="text-white/70 text-xs uppercase tracking-widest">Diamonds</Label>
+                            <Input type="number" value={form.diamonds} onChange={(e) => setForm({ ...form, diamonds: e.target.value })} className="bg-black/40 border-white/10 text-white mt-1.5" />
+                        </div>
+                    </div>
+                    <div>
+                        <Label className="text-white/70 text-xs uppercase tracking-widest">Image URL</Label>
+                        <Input value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} className="bg-black/40 border-white/10 text-white mt-1.5" />
+                    </div>
+                    <div>
+                        <Label className="text-white/70 text-xs uppercase tracking-widest">Bonus text</Label>
+                        <Input value={form.bonus} onChange={(e) => setForm({ ...form, bonus: e.target.value })} className="bg-black/40 border-white/10 text-white mt-1.5" placeholder="+8 bonus" />
+                    </div>
+                    <div className="flex items-center gap-6">
+                        <label className="flex items-center gap-2 cursor-pointer">
+                            <Switch checked={form.is_active} onCheckedChange={(v) => setForm({ ...form, is_active: v })} className="data-[state=checked]:bg-[#2dffb7]" />
+                            <span className="text-sm text-white/75">Active</span>
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                            <Switch checked={form.featured} onCheckedChange={(v) => setForm({ ...form, featured: v })} className="data-[state=checked]:bg-[#00d4ff]" />
+                            <span className="text-sm text-white/75">Featured</span>
+                        </label>
+                    </div>
+                </div>
+                <DialogFooter>
+                    <Button data-testid="admin-product-save-button" onClick={submit} className="bg-[#00d4ff] hover:bg-[#2a7bff] text-black font-semibold">{editing ? 'Save' : 'Create'}</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+function OrdersTab() {
+    const { data, isLoading } = useQuery({
+        queryKey: ['admin-orders'],
+        queryFn: async () => (await api.get('/admin/orders')).data,
+    });
+    if (isLoading) return <NLLoadingState />;
+    const items = data?.items || [];
+    if (!items.length) return <NLEmptyState icon={BadgeCheck} title="No orders yet" hint="Once members make purchases, they'll appear here." />;
+    return (
+        <div className="nl-surface rounded-xl overflow-hidden">
+            <div className="divide-y divide-white/5">
+                {items.map((o) => (
+                    <div key={o.id} data-testid={`admin-order-row-${o.id}`} className="p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+                        <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2">
+                                <span className="text-white font-medium">{o.product_name}</span>
+                                <Badge variant="outline" className={`text-[10px] uppercase ${o.payment_status === 'paid' ? 'border-[#2dffb7]/40 text-[#2dffb7]' : 'border-[#ffd166]/40 text-[#ffd166]'}`}>{o.payment_status}</Badge>
+                            </div>
+                            <div className="text-[11px] text-white/45 mt-0.5">{o.username} \u00b7 MLBB ID: {o.mlbb_id || '\u2014'} \u00b7 {formatRelative(o.created_at)}</div>
+                        </div>
+                        <div className="text-sm text-white/80" data-mono>${o.amount?.toFixed?.(2) || o.amount}</div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
 export default function AdminDashboard() {
     const { user } = useAuth();
     if (!user) return null;
@@ -655,7 +1012,7 @@ export default function AdminDashboard() {
                 </div>
                 <div>
                     <h1 className="font-[Space_Grotesk] text-2xl sm:text-3xl font-bold text-white">Admin Dashboard</h1>
-                    <p className="text-sm text-white/55">Manage everything: news, events, members, and permissions.</p>
+                    <p className="text-sm text-white/55">Manage everything: news, events, tournaments, store, members, and permissions.</p>
                 </div>
             </div>
             <Tabs defaultValue="overview">
@@ -663,12 +1020,18 @@ export default function AdminDashboard() {
                     <TabsTrigger value="overview" data-testid={ADMIN.tab('overview')}>Overview</TabsTrigger>
                     <TabsTrigger value="news" data-testid={ADMIN.tab('news')}>News</TabsTrigger>
                     <TabsTrigger value="events" data-testid={ADMIN.tab('events')}>Events</TabsTrigger>
+                    <TabsTrigger value="tournaments" data-testid={ADMIN.tab('tournaments')}>Tournaments</TabsTrigger>
+                    <TabsTrigger value="products" data-testid={ADMIN.tab('products')}>Products</TabsTrigger>
+                    <TabsTrigger value="orders" data-testid={ADMIN.tab('orders')}>Orders</TabsTrigger>
                     <TabsTrigger value="users" data-testid={ADMIN.tab('users')}>Users</TabsTrigger>
                     {isOwner && <TabsTrigger value="permissions" data-testid={ADMIN.tab('permissions')}>Permissions</TabsTrigger>}
                 </TabsList>
                 <TabsContent value="overview" className="mt-6"><OverviewTab /></TabsContent>
                 <TabsContent value="news" className="mt-6"><NewsTab /></TabsContent>
                 <TabsContent value="events" className="mt-6"><EventsTab /></TabsContent>
+                <TabsContent value="tournaments" className="mt-6"><TournamentsTab /></TabsContent>
+                <TabsContent value="products" className="mt-6"><ProductsTab /></TabsContent>
+                <TabsContent value="orders" className="mt-6"><OrdersTab /></TabsContent>
                 <TabsContent value="users" className="mt-6"><UsersTab /></TabsContent>
                 {isOwner && <TabsContent value="permissions" className="mt-6"><PermissionsTab /></TabsContent>}
             </Tabs>
