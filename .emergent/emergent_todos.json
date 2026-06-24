@@ -1,0 +1,46 @@
+[
+  {
+    "content": "Phase 1: Get integration playbooks (Emergent LLM, Emergent Auth, Emergent Payments)",
+    "status": "completed"
+  },
+  {
+    "content": "Phase 1: Create test_core.py (Moonton news + YouTube RSS + LLM)",
+    "status": "completed"
+  },
+  {
+    "content": "Phase 1: Run POC and fix until passes",
+    "status": "completed"
+  },
+  {
+    "content": "Phase 2: Get design guidelines from design_agent",
+    "status": "in_progress"
+  },
+  {
+    "content": "Phase 2: Implement backend (auth, RBAC, news, events, admin) - all user stories",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 2: Implement frontend (cyberpunk UI, all pages from nav)",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 2: End-to-end testing via testing_agent_v3 + fix all bugs",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 3: Tournaments + Top-Up + Leaderboard + Achievements",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 3: End-to-end testing",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 4: Gallery + Recruitment + Notifications + Search + Polish",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 4: End-to-end testing",
+    "status": "pending"
+  }
+]

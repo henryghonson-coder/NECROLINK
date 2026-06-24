@@ -1,0 +1,404 @@
+{
+  "ok": true,
+  "ran_at": "2026-06-24T16:17:44.148531+00:00",
+  "moonton_count": 7,
+  "youtube_count": 15,
+  "enriched_news": [
+    {
+      "title": "Road to Aichi-Nagoya set as 12 teams qualify for Mobile Legends: Bang Bang's historic 2026 Asian Games debutThe Mobile Legends: Bang Bang (MLBB) 2026 Asian Games Qualifier has concluded, confirming the 12 teams that will advance to the main stage of the 20th Asian Games in Aichi-Nagoya, Japan.View More",
+      "url": "https://en.moonton.com/news/352.html",
+      "published_at": "2026-06-22T00:00:00+00:00",
+      "image": "https://en.moonton.com/static/skin/images/logo.svg",
+      "source": "Moonton Official",
+      "source_type": "news",
+      "scraped_at": "2026-06-24T16:17:30.433226+00:00",
+      "summary": "The MLBB 2026 Asian Games Qualifier has concluded, confirming 12 teams will advance to the main stage in Aichi-Nagoya, Japan. This historic event marks MLBB's debut as an official medal title at the Asian Games, elevating its global esports status.",
+      "category": "Esports",
+      "tags": [
+        "Asian Games 2026",
+        "MLBB Esports",
+        "Qualifier",
+        "Aichi-Nagoya",
+        "International Tournament"
+      ]
+    },
+    {
+      "title": "Mobile Legends: Bang Bang Mid Season Cup unveils tournament draw ahead of Europe debut at 2026 Esports World Cup in Paris, FranceThe road to a historic Mobile Legends: Bang Bang (MLBB) Mid Season Cup (MSC) has begun! MOONTON Games today announced the Wild Card Group Draw for the largest edition of MLBB Esports' international mid-season tournament. Hosted in Paris, France, MSC will make its European debut at the 2026 Esports World Cup (EWC), uniting 25 of the best MLBB teams at the world's largest multi-title esports event.View More",
+      "url": "https://en.moonton.com/news/351.html",
+      "published_at": "2026-06-19T00:00:00+00:00",
+      "image": "https://en.moonton.com/static/skin/images/logo.svg",
+      "source": "Moonton Official",
+      "source_type": "news",
+      "scraped_at": "2026-06-24T16:17:30.433289+00:00",
+      "summary": "The MLBB Mid Season Cup (MSC) is set for a historic European debut at the 2026 Esports World Cup in Paris, France, where 25 elite teams will battle for mid-season glory. MOONTON Games has announced the Wild Card Group Draw, kicking off the path to this expanded international tournament featuring new qualification pathways for regions like India and Western Europe.",
+      "category": "Esports",
+      "tags": [
+        "MSC 2026",
+        "Esports World Cup",
+        "MLBB Esports",
+        "Wild Card Draw",
+        "Paris"
+      ]
+    },
+    {
+      "title": "Bigetron by Vitality dethrone the Sky Kings and are crowned MPL Indonesia Season 17 Champions as Indonesia's representatives set sights on international gloryBigetron by Vitality (BTR) have been crowned champions of Mobile Legends: Bang Bang Professional League (MPL) Indonesia Season 17 after shocking the world and defeating ONIC ID (ONIC) 4-1 in the Grand Finals. The victory closes another defining season for MPL Indonesia, one that reinforced the league's position not only as Indonesia's premier esports competition, but as a platform where sport, youth culture, creative economy, and national pride intersect.View More",
+      "url": "https://en.moonton.com/news/350.html",
+      "published_at": "2026-06-15T00:00:00+00:00",
+      "image": "https://en.moonton.com/static/skin/images/logo.svg",
+      "source": "Moonton Official",
+      "source_type": "news",
+      "scraped_at": "2026-06-24T16:17:30.433325+00:00",
+      "summary": "Bigetron by Vitality shocked the world, dethroning the Sky Kings ONIC ID with a dominant 4-1 victory to claim the MPL Indonesia Season 17 championship! BTR, ONIC, and Team Vitality are now set to represent Indonesia on the international stage at MSC and MWI, carrying the nation's hopes for global MLBB glory.",
+      "category": "Esports",
+      "tags": [
+        "MPLIndonesia",
+        "BigetronVitality",
+        "ONICID",
+        "MSC2024",
+        "MWI2024"
+      ]
+    }
+  ],
+  "enriched_videos": [
+    {
+      "title": "Ways to Kill Hanabi | S41 New Hero Hirara | Mobile Legends: Bang Bang",
+      "url": "https://www.youtube.com/shorts/9vtY0KuH9E0",
+      "video_id": "9vtY0KuH9E0",
+      "thumbnail": "https://i2.ytimg.com/vi/9vtY0KuH9E0/hqdefault.jpg",
+      "published_at": "2026-06-23T10:34:44+00:00",
+      "description": "\"Protect\" the most beautiful Hanabi-sama in the world!\nOnly in that final, fleeting moment will Hanabi-sama burn most brilliantly.\n#MLBBHirara\n#MLBBS41 \n#MLBBScarletEmbers\n#MLBBNewHero\n#MobileLegendsBangBang",
+      "source": "MLBB Official YouTube",
+      "source_type": "youtube",
+      "scraped_at": "2026-06-24T16:17:30.345461+00:00",
+      "summary": "A new hero, Hirara, is set to debut in S41, teasing a mysterious connection with Hanabi. With cryptic hints about protecting Hanabi's final moments, Hirara's release promises to shake up the meta with unique interactions.",
+      "category": "Hero Releases",
+      "tags": [
+        "Hirara",
+        "New Hero",
+        "S41"
+      ]
+    },
+    {
+      "title": "Curtain Call | S41 New Hero Hirara | Mobile Legends: Bang Bang",
+      "url": "https://www.youtube.com/shorts/gnfGEoyULKE",
+      "video_id": "gnfGEoyULKE",
+      "thumbnail": "https://i4.ytimg.com/vi/gnfGEoyULKE/hqdefault.jpg",
+      "published_at": "2026-06-23T10:00:02+00:00",
+      "description": "Can you find all the Easter eggs?\nThe most beautiful things are also the deadliest. Like these fans, and... yours truly.\n#MLBBHirara\n#MLBBS41 \n#MLBBScarletEmbers\n#MLBBNewHero\n#MobileLegendsBangBang",
+      "source": "MLBB Official YouTube",
+      "source_type": "youtube",
+      "scraped_at": "2026-06-24T16:17:30.345561+00:00",
+      "summary": "Curtain Call is set for Season 41 with the ominous arrival of Hirara, the new hero promising deadly beauty! Get ready to uncover all the hidden Easter eggs as this enchanting menace steps into the spotlight. Are you prepared to face the most beautiful, yet deadliest, new addition to the Land of Dawn?",
+      "category": "Hero Releases",
+      "tags": [
+        "Hirara",
+        "S41",
+        "New Hero"
+      ]
+    },
+    {
+      "title": "Scarlet Shadow heroes assemble! Who's your crush? \u2764\ufe0f\u2764\ufe0f\u2764\ufe0f",
+      "url": "https://www.youtube.com/shorts/owTd3YcbiQ8",
+      "video_id": "owTd3YcbiQ8",
+      "thumbnail": "https://i4.ytimg.com/vi/owTd3YcbiQ8/hqdefault.jpg",
+      "published_at": "2026-06-23T05:00:17+00:00",
+      "description": "Scarlet Shadow heroes assemble! Who's your crush? \u2764\ufe0f\u2764\ufe0f\u2764\ufe0f\n\n#MobileLegendsBangBang\n#MLBBNEWHERO \n#MLBBHIRARA\n#MLBBS41\n#MLBBScarletEmbers",
+      "source": "MLBB Official YouTube",
+      "source_type": "youtube",
+      "scraped_at": "2026-06-24T16:17:30.345640+00:00",
+      "summary": "MLBB fans are encouraged to share their favorite 'Scarlet Shadow' heroes in a new community prompt, hinting at upcoming content including Hirara and Season 41.",
+      "category": "Community News",
+      "tags": [
+        "MLBB",
+        "Hirara",
+        "Scarlet Shadow",
+        "New Hero",
+        "Season 41",
+        "Community Engagement"
+      ]
+    }
+  ],
+  "all_news": [
+    {
+      "title": "Road to Aichi-Nagoya set as 12 teams qualify for Mobile Legends: Bang Bang's historic 2026 Asian Games debutThe Mobile Legends: Bang Bang (MLBB) 2026 Asian Games Qualifier has concluded, confirming the 12 teams that will advance to the main stage of the 20th Asian Games in Aichi-Nagoya, Japan.View More",
+      "url": "https://en.moonton.com/news/352.html",
+      "published_at": "2026-06-22T00:00:00+00:00",
+      "image": "https://en.moonton.com/static/skin/images/logo.svg",
+      "source": "Moonton Official",
+      "source_type": "news",
+      "scraped_at": "2026-06-24T16:17:30.433226+00:00",
+      "summary": "The MLBB 2026 Asian Games Qualifier has concluded, confirming 12 teams will advance to the main stage in Aichi-Nagoya, Japan. This historic event marks MLBB's debut as an official medal title at the Asian Games, elevating its global esports status.",
+      "category": "Esports",
+      "tags": [
+        "Asian Games 2026",
+        "MLBB Esports",
+        "Qualifier",
+        "Aichi-Nagoya",
+        "International Tournament"
+      ]
+    },
+    {
+      "title": "Mobile Legends: Bang Bang Mid Season Cup unveils tournament draw ahead of Europe debut at 2026 Esports World Cup in Paris, FranceThe road to a historic Mobile Legends: Bang Bang (MLBB) Mid Season Cup (MSC) has begun! MOONTON Games today announced the Wild Card Group Draw for the largest edition of MLBB Esports' international mid-season tournament. Hosted in Paris, France, MSC will make its European debut at the 2026 Esports World Cup (EWC), uniting 25 of the best MLBB teams at the world's largest multi-title esports event.View More",
+      "url": "https://en.moonton.com/news/351.html",
+      "published_at": "2026-06-19T00:00:00+00:00",
+      "image": "https://en.moonton.com/static/skin/images/logo.svg",
+      "source": "Moonton Official",
+      "source_type": "news",
+      "scraped_at": "2026-06-24T16:17:30.433289+00:00",
+      "summary": "The MLBB Mid Season Cup (MSC) is set for a historic European debut at the 2026 Esports World Cup in Paris, France, where 25 elite teams will battle for mid-season glory. MOONTON Games has announced the Wild Card Group Draw, kicking off the path to this expanded international tournament featuring new qualification pathways for regions like India and Western Europe.",
+      "category": "Esports",
+      "tags": [
+        "MSC 2026",
+        "Esports World Cup",
+        "MLBB Esports",
+        "Wild Card Draw",
+        "Paris"
+      ]
+    },
+    {
+      "title": "Bigetron by Vitality dethrone the Sky Kings and are crowned MPL Indonesia Season 17 Champions as Indonesia's representatives set sights on international gloryBigetron by Vitality (BTR) have been crowned champions of Mobile Legends: Bang Bang Professional League (MPL) Indonesia Season 17 after shocking the world and defeating ONIC ID (ONIC) 4-1 in the Grand Finals. The victory closes another defining season for MPL Indonesia, one that reinforced the league's position not only as Indonesia's premier esports competition, but as a platform where sport, youth culture, creative economy, and national pride intersect.View More",
+      "url": "https://en.moonton.com/news/350.html",
+      "published_at": "2026-06-15T00:00:00+00:00",
+      "image": "https://en.moonton.com/static/skin/images/logo.svg",
+      "source": "Moonton Official",
+      "source_type": "news",
+      "scraped_at": "2026-06-24T16:17:30.433325+00:00",
+      "summary": "Bigetron by Vitality shocked the world, dethroning the Sky Kings ONIC ID with a dominant 4-1 victory to claim the MPL Indonesia Season 17 championship! BTR, ONIC, and Team Vitality are now set to represent Indonesia on the international stage at MSC and MWI, carrying the nation's hopes for global MLBB glory.",
+      "category": "Esports",
+      "tags": [
+        "MPLIndonesia",
+        "BigetronVitality",
+        "ONICID",
+        "MSC2024",
+        "MWI2024"
+      ]
+    },
+    {
+      "title": "ESIC and MOONTON Games introduce Integrity Compliance Infrastructure for Third-Party MLBB tournament licensingThe Esports Integrity Commission (ESIC) announced a new competitive integrity initiative in partnership with MOONTON Games, establishing a formal integrity framework requirement for organisers seeking approval to operate official third-party Mobile Legends: Bang Bang (MLBB) tournaments.View More",
+      "url": "https://en.moonton.com/news/349.html",
+      "published_at": "2026-06-12T00:00:00+00:00",
+      "image": "",
+      "source": "Moonton Official",
+      "source_type": "news",
+      "scraped_at": "2026-06-24T16:17:30.433353+00:00"
+    },
+    {
+      "title": "Team Spirit claim historic MLBB Continental Championships Season 7 title as Verso Time secure first international qualification!Team Spirit have been crowned Mobile Legends: Bang Bang Continental Championships (MCC) Season 7 champions, securing a historic seventh consecutive league title! The season also celebrates a new international contender in Verso Time, whose second-place finish secured the team's first international qualification. This breakthrough will see a new MCC representative compete on the global stage at the Mid Season Cup (MSC) at the 2026 Esports World Cup (EWC).View More",
+      "url": "https://en.moonton.com/news/348.html",
+      "published_at": "2026-06-11T00:00:00+00:00",
+      "image": "",
+      "source": "Moonton Official",
+      "source_type": "news",
+      "scraped_at": "2026-06-24T16:17:30.433379+00:00"
+    },
+    {
+      "title": "MLBB Asian Games Qualifier Group Allocation revealed as the road to Aichi-Nagoya 2026 beginsThe group allocation for the 2026 Asian Games Esports Events Mobile Legends: Bang Bang (MLBB) Qualifiers has been revealed, setting the stage for national teams across Asia to begin their journey towards the 2026 Asian Games in Aichi-Nagoya, Japan. The qualifier will be held at Resorts World Sentosa, Singapore, from 18 to 21 June 2026, bringing together national teams from across Asia as they compete for a place on one of the region's biggest sporting stages.View More",
+      "url": "https://en.moonton.com/news/347.html",
+      "published_at": "2026-06-10T00:00:00+00:00",
+      "image": "",
+      "source": "Moonton Official",
+      "source_type": "news",
+      "scraped_at": "2026-06-24T16:17:30.433405+00:00"
+    },
+    {
+      "title": "Privacy Policies",
+      "url": "https://en.moonton.com/news/53.html",
+      "published_at": null,
+      "image": "",
+      "source": "Moonton Official",
+      "source_type": "news",
+      "scraped_at": "2026-06-24T16:17:30.433427+00:00"
+    }
+  ],
+  "all_videos": [
+    {
+      "title": "Ways to Kill Hanabi | S41 New Hero Hirara | Mobile Legends: Bang Bang",
+      "url": "https://www.youtube.com/shorts/9vtY0KuH9E0",
+      "video_id": "9vtY0KuH9E0",
+      "thumbnail": "https://i2.ytimg.com/vi/9vtY0KuH9E0/hqdefault.jpg",
+      "published_at": "2026-06-23T10:34:44+00:00",
+      "description": "\"Protect\" the most beautiful Hanabi-sama in the world!\nOnly in that final, fleeting moment will Hanabi-sama burn most brilliantly.\n#MLBBHirara\n#MLBBS41 \n#MLBBScarletEmbers\n#MLBBNewHero\n#MobileLegendsBangBang",
+      "source": "MLBB Official YouTube",
+      "source_type": "youtube",
+      "scraped_at": "2026-06-24T16:17:30.345461+00:00",
+      "summary": "A new hero, Hirara, is set to debut in S41, teasing a mysterious connection with Hanabi. With cryptic hints about protecting Hanabi's final moments, Hirara's release promises to shake up the meta with unique interactions.",
+      "category": "Hero Releases",
+      "tags": [
+        "Hirara",
+        "New Hero",
+        "S41"
+      ]
+    },
+    {
+      "title": "Curtain Call | S41 New Hero Hirara | Mobile Legends: Bang Bang",
+      "url": "https://www.youtube.com/shorts/gnfGEoyULKE",
+      "video_id": "gnfGEoyULKE",
+      "thumbnail": "https://i4.ytimg.com/vi/gnfGEoyULKE/hqdefault.jpg",
+      "published_at": "2026-06-23T10:00:02+00:00",
+      "description": "Can you find all the Easter eggs?\nThe most beautiful things are also the deadliest. Like these fans, and... yours truly.\n#MLBBHirara\n#MLBBS41 \n#MLBBScarletEmbers\n#MLBBNewHero\n#MobileLegendsBangBang",
+      "source": "MLBB Official YouTube",
+      "source_type": "youtube",
+      "scraped_at": "2026-06-24T16:17:30.345561+00:00",
+      "summary": "Curtain Call is set for Season 41 with the ominous arrival of Hirara, the new hero promising deadly beauty! Get ready to uncover all the hidden Easter eggs as this enchanting menace steps into the spotlight. Are you prepared to face the most beautiful, yet deadliest, new addition to the Land of Dawn?",
+      "category": "Hero Releases",
+      "tags": [
+        "Hirara",
+        "S41",
+        "New Hero"
+      ]
+    },
+    {
+      "title": "Scarlet Shadow heroes assemble! Who's your crush? \u2764\ufe0f\u2764\ufe0f\u2764\ufe0f",
+      "url": "https://www.youtube.com/shorts/owTd3YcbiQ8",
+      "video_id": "owTd3YcbiQ8",
+      "thumbnail": "https://i4.ytimg.com/vi/owTd3YcbiQ8/hqdefault.jpg",
+      "published_at": "2026-06-23T05:00:17+00:00",
+      "description": "Scarlet Shadow heroes assemble! Who's your crush? \u2764\ufe0f\u2764\ufe0f\u2764\ufe0f\n\n#MobileLegendsBangBang\n#MLBBNEWHERO \n#MLBBHIRARA\n#MLBBS41\n#MLBBScarletEmbers",
+      "source": "MLBB Official YouTube",
+      "source_type": "youtube",
+      "scraped_at": "2026-06-24T16:17:30.345640+00:00",
+      "summary": "MLBB fans are encouraged to share their favorite 'Scarlet Shadow' heroes in a new community prompt, hinting at upcoming content including Hirara and Season 41.",
+      "category": "Community News",
+      "tags": [
+        "MLBB",
+        "Hirara",
+        "Scarlet Shadow",
+        "New Hero",
+        "Season 41",
+        "Community Engagement"
+      ]
+    },
+    {
+      "title": "Me going on a rampage be like:\nLet's dance with Hirara!",
+      "url": "https://www.youtube.com/shorts/wy5-2c4za6g",
+      "video_id": "wy5-2c4za6g",
+      "thumbnail": "https://i4.ytimg.com/vi/wy5-2c4za6g/hqdefault.jpg",
+      "published_at": "2026-06-22T04:00:51+00:00",
+      "description": "Me going on a rampage be like:\nLet's dance with Hirara!\n\n#MobileLegendsBangBang\n#MLBBNEWHERO \n#MLBBHIRARA\n#MLBBS41\n#MLBBScarletEmbers",
+      "source": "MLBB Official YouTube",
+      "source_type": "youtube",
+      "scraped_at": "2026-06-24T16:17:30.345728+00:00"
+    },
+    {
+      "title": "2026 Asian Games Esports Events Mobile Legends: Bang Bang Qualifiers Day 4 (Part 2)",
+      "url": "https://www.youtube.com/watch?v=-oRjhRrpcds",
+      "video_id": "-oRjhRrpcds",
+      "thumbnail": "https://i2.ytimg.com/vi/-oRjhRrpcds/hqdefault.jpg",
+      "published_at": "2026-06-21T14:56:30+00:00",
+      "description": "MLBB\u2019s Road to the 2026 Nagoya Asian Games begins now.\n\nAsia\u2019s best players will compete for national pride and a place on the biggest stage in Asian sports.\n\nWho will secure the ticket to Nagoya?\n\nJune 18\u201321 | Asian Games Qualifiers\n\n\ud83d\udd17 For more information, visit our social media:\n\ud83d\udcccInstagram: www.instagram.com/mlbbesports_official \n\ud83d\udcccFacebook:   / mlbbesportsofficial  \n\ud83d\udccc YouTube:    / @mlbbesports   \n\ud83d\udccc TikTok: www.tiktok.com/@mlbbesports_official",
+      "source": "MLBB Official YouTube",
+      "source_type": "youtube",
+      "scraped_at": "2026-06-24T16:17:30.345808+00:00"
+    },
+    {
+      "title": "2026 Asian Games Esports Events Mobile Legends: Bang Bang Qualifiers Day 4",
+      "url": "https://www.youtube.com/watch?v=mSl8dGWACuk",
+      "video_id": "mSl8dGWACuk",
+      "thumbnail": "https://i2.ytimg.com/vi/mSl8dGWACuk/hqdefault.jpg",
+      "published_at": "2026-06-21T10:38:40+00:00",
+      "description": "MLBB\u2019s Road to the 2026 Nagoya Asian Games begins now.\n\nAsia\u2019s best players will compete for national pride and a place on the biggest stage in Asian sports.\n\nWho will secure the ticket to Nagoya?\n\nJune 18\u201321 | Asian Games Qualifiers\n\n\ud83d\udd17 For more information, visit our social media:\n\ud83d\udcccInstagram: www.instagram.com/mlbbesports_official \n\ud83d\udcccFacebook:   / mlbbesportsofficial  \n\ud83d\udccc YouTube:    / @mlbbesports   \n\ud83d\udccc TikTok: www.tiktok.com/@mlbbesports_official",
+      "source": "MLBB Official YouTube",
+      "source_type": "youtube",
+      "scraped_at": "2026-06-24T16:17:30.345885+00:00"
+    },
+    {
+      "title": "Only in that final, fleeting moment will Hanabi-sama burn most brilliantly.",
+      "url": "https://www.youtube.com/shorts/bnJEpBWIatw",
+      "video_id": "bnJEpBWIatw",
+      "thumbnail": "https://i3.ytimg.com/vi/bnJEpBWIatw/hqdefault.jpg",
+      "published_at": "2026-06-21T10:03:48+00:00",
+      "description": "Only in that final, fleeting moment will Hanabi-sama burn most brilliantly.\n\n#MobileLegendsBangBang\n#MLBBNEWHERO \n#MLBBHIRARA\n#MLBBS41\n#MLBBScarletEmbers",
+      "source": "MLBB Official YouTube",
+      "source_type": "youtube",
+      "scraped_at": "2026-06-24T16:17:30.345961+00:00"
+    },
+    {
+      "title": "2026 Asian Games Esports Events Mobile Legends: Bang Bang Qualifiers Day 3",
+      "url": "https://www.youtube.com/watch?v=9Xbfz1XXaQQ",
+      "video_id": "9Xbfz1XXaQQ",
+      "thumbnail": "https://i2.ytimg.com/vi/9Xbfz1XXaQQ/hqdefault.jpg",
+      "published_at": "2026-06-20T15:14:47+00:00",
+      "description": "MLBB\u2019s Road to the 2026 Nagoya Asian Games begins now.\n\nAsia\u2019s best players will compete for national pride and a place on the biggest stage in Asian sports.\n\nWho will secure the ticket to Nagoya?\n\nJune 18\u201321 | Asian Games Qualifiers\n\n\ud83d\udd17 For more information, visit our social media:\n\ud83d\udcccInstagram: www.instagram.com/mlbbesports_official \n\ud83d\udcccFacebook:   / mlbbesportsofficial  \n\ud83d\udccc YouTube:    / @mlbbesports   \n\ud83d\udccc TikTok: www.tiktok.com/@mlbbesports_official",
+      "source": "MLBB Official YouTube",
+      "source_type": "youtube",
+      "scraped_at": "2026-06-24T16:17:30.346042+00:00"
+    },
+    {
+      "title": "Hirara: Keep your cortisol low, everyone!",
+      "url": "https://www.youtube.com/shorts/bdjHCuGSvlE",
+      "video_id": "bdjHCuGSvlE",
+      "thumbnail": "https://i3.ytimg.com/vi/bdjHCuGSvlE/hqdefault.jpg",
+      "published_at": "2026-06-20T04:00:03+00:00",
+      "description": "Hirara: Keep your cortisol low, everyone!\n\n#MobileLegendsBangBang\n#MLBBNEWHERO \n#MLBBHIRARA\n#MLBBS41\n#MLBBScarletEmbers",
+      "source": "MLBB Official YouTube",
+      "source_type": "youtube",
+      "scraped_at": "2026-06-24T16:17:30.346123+00:00"
+    },
+    {
+      "title": "2026 Asian Games Esports Events Mobile Legends: Bang Bang Qualifiers Day 2",
+      "url": "https://www.youtube.com/watch?v=PoU2oSRWUCw",
+      "video_id": "PoU2oSRWUCw",
+      "thumbnail": "https://i1.ytimg.com/vi/PoU2oSRWUCw/hqdefault.jpg",
+      "published_at": "2026-06-19T14:59:14+00:00",
+      "description": "MLBB\u2019s Road to the 2026 Nagoya Asian Games begins now.\n\nAsia\u2019s best players will compete for national pride and a place on the biggest stage in Asian sports.\n\nWho will secure the ticket to Nagoya?\n\nJune 18\u201321 | Asian Games Qualifiers\n\n\ud83d\udd17 For more information, visit our social media:\n\ud83d\udcccInstagram: www.instagram.com/mlbbesports_official \n\ud83d\udcccFacebook:   / mlbbesportsofficial  \n\ud83d\udccc YouTube:    / @mlbbesports   \n\ud83d\udccc TikTok: www.tiktok.com/@mlbbesports_official",
+      "source": "MLBB Official YouTube",
+      "source_type": "youtube",
+      "scraped_at": "2026-06-24T16:17:30.346200+00:00"
+    },
+    {
+      "title": "2026 Asian Games Esports Events Mobile Legends: Bang Bang Qualifiers Day 1",
+      "url": "https://www.youtube.com/watch?v=wUZs-xwv_7Q",
+      "video_id": "wUZs-xwv_7Q",
+      "thumbnail": "https://i4.ytimg.com/vi/wUZs-xwv_7Q/hqdefault.jpg",
+      "published_at": "2026-06-18T14:31:42+00:00",
+      "description": "MLBB\u2019s Road to the 2026 Nagoya Asian Games begins now.\n\nAsia\u2019s best players will compete for national pride and a place on the biggest stage in Asian sports.\n\nWho will secure the ticket to Nagoya?\n\nJune 18\u201321 | Asian Games Qualifiers\n\n\ud83d\udd17 For more information, visit our social media:\n\ud83d\udcccInstagram: www.instagram.com/mlbbesports_official \n\ud83d\udcccFacebook:   / mlbbesportsofficial  \n\ud83d\udccc YouTube:    / @mlbbesports   \n\ud83d\udccc TikTok: www.tiktok.com/@mlbbesports_official",
+      "source": "MLBB Official YouTube",
+      "source_type": "youtube",
+      "scraped_at": "2026-06-24T16:17:30.346276+00:00"
+    },
+    {
+      "title": "Bye-bye, baby blue-eyed Hirara.",
+      "url": "https://www.youtube.com/shorts/MICGAyo36DQ",
+      "video_id": "MICGAyo36DQ",
+      "thumbnail": "https://i2.ytimg.com/vi/MICGAyo36DQ/hqdefault.jpg",
+      "published_at": "2026-06-18T05:01:00+00:00",
+      "description": "Bye-bye, baby blue-eyed Hirara.\n\n#MobileLegendsBangBang\n#MLBBNEWHERO \n#MLBBHIRARA\n#MLBBS41\n#MLBBScarletEmbers",
+      "source": "MLBB Official YouTube",
+      "source_type": "youtube",
+      "scraped_at": "2026-06-24T16:17:30.346352+00:00"
+    },
+    {
+      "title": "Hirara's Trial | S41 New Hero Hirara | Mobile Legends: Bang Bang",
+      "url": "https://www.youtube.com/watch?v=7ndU22zmyEg",
+      "video_id": "7ndU22zmyEg",
+      "thumbnail": "https://i4.ytimg.com/vi/7ndU22zmyEg/hqdefault.jpg",
+      "published_at": "2026-06-18T03:03:52+00:00",
+      "description": "The exclusive S41 new hero Hirara Content Creation Contest is now live!\nSubmit your work to get an exclusive Battle Emote! Massive cash and Diamond rewards await!\nJoin the event now! \n\n#MLBBHirara\n#MLBBS41 \n#MLBBScarletEmbers\n#MLBBNewHero\n#MobileLegendsBangBang",
+      "source": "MLBB Official YouTube",
+      "source_type": "youtube",
+      "scraped_at": "2026-06-24T16:17:30.346428+00:00"
+    },
+    {
+      "title": "Killing Overture | S41 New Hero Hirara | Mobile Legends: Bang Bang",
+      "url": "https://www.youtube.com/shorts/G9M1rQEf-24",
+      "video_id": "G9M1rQEf-24",
+      "thumbnail": "https://i4.ytimg.com/vi/G9M1rQEf-24/hqdefault.jpg",
+      "published_at": "2026-06-17T13:35:52+00:00",
+      "description": "Not content with my beauty? Then let me show you the Underworld... it'll take your breath away.\n#MLBBHirara\n#MLBBS41 \n#MLBBScarletEmbers\n#MLBBNewHero\n#MobileLegendsBangBang",
+      "source": "MLBB Official YouTube",
+      "source_type": "youtube",
+      "scraped_at": "2026-06-24T16:17:30.346506+00:00"
+    },
+    {
+      "title": "The Final Act | S41 New Hero Hirara | Mobile Legends: Bang Bang",
+      "url": "https://www.youtube.com/shorts/L2KbBjBbChs",
+      "video_id": "L2KbBjBbChs",
+      "thumbnail": "https://i1.ytimg.com/vi/L2KbBjBbChs/hqdefault.jpg",
+      "published_at": "2026-06-17T10:00:07+00:00",
+      "description": "Jo-Ha-Ky\u016b\u2014the flow of the dance, the art of the kill.\nCan you keep up with my steps?\n#MLBBHirara\n#MLBBS41 \n#MLBBScarletEmbers\n#MLBBNewHero\n#MobileLegendsBangBang",
+      "source": "MLBB Official YouTube",
+      "source_type": "youtube",
+      "scraped_at": "2026-06-24T16:17:30.346582+00:00"
+    }
+  ]
+}
