@@ -3,7 +3,7 @@
 ## Objectives
 - ✅ **Validate core news ingestion + AI** in isolation (official sources + LLM summarization/tagging).
 - ✅ **Deliver a working Foundation App (V1)** with cyberpunk UI: Auth + RBAC + News + Events + Members + Staff + full Admin Dashboard.
-- 🚧 **Expand to competitive + monetization features**: Tournaments, Top-Up Center (Emergent Payments / Stripe), Leaderboards, Achievements.
+- ✅ **Expand to competitive + monetization features**: Tournaments, Top-Up Center (Emergent Payments / Stripe), Leaderboards, Achievements.
 - 🚧 **Complete the community platform feature set**: Gallery, Recruitment workflow, Notifications, Global Search, final polish.
 
 ## Implementation Steps
@@ -65,7 +65,7 @@
 
 2. Frontend (React + Tailwind + shadcn/ui + Framer Motion)
    - Full cyberpunk theme: black background + neon purple/blue + glow + grid overlays
-   - 18 pages implemented:
+   - Pages implemented:
      - Home (hero, featured news/video, breaking, events countdown, latest grid)
      - News Center (filters, pinned, sources)
      - News Detail (YouTube embed supported)
@@ -76,7 +76,7 @@
      - Members directory + member detail
      - Staff page grouped by role
      - Admin Dashboard (Overview/News/Events/Users/Permissions)
-     - Stub placeholders for: Tournaments/Top-Up/Leaderboard/Gallery/Recruitment/Contact
+     - Stub placeholders (Phase 2): Tournaments/Top-Up/Leaderboard/Gallery/Recruitment/Contact
 
 3. Scraping job integration (Foundation)
    - Admin dashboard provides manual ingestion buttons:
@@ -102,41 +102,101 @@
 ### Phase 3 — Tournaments + Top-Up + Leaderboards + Achievements (Core expansion)
 **Goal:** Make NECROLINK a full esports platform: tournament operations + monetization + ranking + badges.
 
-🚧 **Planned work:**
+✅ **Completed (end-to-end functional + tested):**
 
-1. Tournaments
-   - Tournament CRUD (format, rules, prize pool, schedule, region)
-   - Registration (solo/team)
-   - Bracket generation + match scheduling + result submission
-   - Public tournament detail page with tabs (Overview | Bracket | Teams | Rules | Streams)
-   - Admin bracket management and moderation
+1. Tournaments (Backend)
+   - Tournament CRUD: format, rules, prize pool, schedule, region, featured, status
+   - Team registration:
+     - Team name + optional captain MLBB ID + roster
+     - Prevent duplicate team registration per captain per tournament
+   - Bracket engine:
+     - **Single elimination** bracket generation
+     - Power-of-two padding with **BYE handling**
+     - Winner propagation to next rounds
+     - Auto-advance BYE winners
+   - Match operations:
+     - Match result submission (no ties)
+     - Increments team wins/losses
+     - MVP tracking per match
+   - Tournament completion:
+     - Auto-detect final match completion
+     - Set `champion_team_id` and tournament `status=completed`
+     - Auto-award achievement to champion captain
 
-2. Top-Up Center (Emergent Payments / Stripe)
-   - Server-defined product catalog (no client-controlled pricing)
-   - Checkout session creation endpoint (dynamic success/cancel URL from `window.location.origin`)
-   - Transactions collection: `payment_transactions` with idempotent status updates
-   - Success page: poll checkout status endpoint until paid/expired
-   - Admin order management UI
+2. Tournaments (Frontend)
+   - Tournaments list page with status filters and featured section
+   - Tournament detail page with tabs:
+     - Overview | Bracket | Teams | Rules
+   - Bracket UI:
+     - Horizontal rounds rendering
+     - Match cards show teams/scores/status
+     - Admin match result dialog (Submit result)
 
-3. Leaderboards
-   - Top Players, MVP rankings, champions, most active members
-   - Aggregations based on events/tournaments participation and wins
+3. Top-Up Center / Payments (Backend)
+   - Seeded **7 products** across categories:
+     - diamonds / weekly_pass / starlight / event_pass
+   - Product catalog CRUD (admin/store permissions)
+   - Payments via Emergent Payments (StripeCheckout):
+     - **Server-defined fixed prices** (no client-controlled pricing)
+     - Create checkout session endpoint: `POST /payments/checkout`
+     - Persist `payment_transactions` record per checkout session
+     - Status polling endpoint: `GET /payments/status/{session_id}`
+     - Stripe webhook handler: `POST /webhook/stripe`
+   - Orders:
+     - User order history: `GET /me/orders`
+     - Admin order dashboard: `GET /admin/orders`
 
-4. Achievements
-   - Badge awarding rules (wins/participation/MVP/community/staff)
-   - Display badges on profiles
+4. Top-Up Center / Payments (Frontend)
+   - Top-Up catalog grouped by category with FEATURED badges
+   - Buy dialog includes MLBB ID input
+   - Continue-to-payment redirects to Stripe checkout
+   - Success page:
+     - Polling state machine (paid / expired / timeout / error)
 
-5. Conclude with `testing_agent_v3`
-   - Validate tournament lifecycle end-to-end
-   - Validate payment flow end-to-end (test mode)
-   - Validate leaderboards and achievements rendering and correctness
+5. Leaderboards (Backend)
+   - `GET /leaderboard` with 4 kinds:
+     - `active`: combined activity (events approvals + tournament wins)
+     - `tournaments`: aggregated team wins
+     - `mvp`: MVP awards from tournament matches
+     - `events`: event participation counts
+
+6. Leaderboards (Frontend)
+   - 4 leaderboard tabs matching backend kinds
+   - Podium cards for Top 3 + table list for remainder
+
+7. Achievements (Backend)
+   - Idempotent achievement awarding helper (`once-per-user` option)
+   - Endpoints:
+     - `GET /me/achievements`
+     - `GET /users/{user_id}/achievements`
+   - Automatic awarding:
+     - Tournament Champion
+     - MVP
+     - Top-Up Backer (once per user)
+
+8. Profile Enhancements (Frontend)
+   - Profile tabs expanded:
+     - My Events | My Tournaments | My Orders | Achievements
+   - Achievements list displays awarded badges
+
+9. Admin Dashboard Enhancements (Frontend)
+   - Added 3 new tabs:
+     - **Tournaments** (CRUD)
+     - **Products** (CRUD)
+     - **Orders** (read-only management list)
+   - Total tabs now: Overview | News | Events | Tournaments | Products | Orders | Users | Permissions
+
+10. Testing
+   - ✅ Backend: **32/32 tests passed (100%)**
+   - ✅ Frontend: **100% Phase 3 features validated**
+   - ✅ Zero bugs reported
 
 **Phase 3 user stories**
-1. As an admin, I can create tournaments, manage brackets, and publish results.
-2. As a member, I can register for tournaments and view brackets/results.
+1. As an admin, I can create tournaments, generate brackets, manage matches, and publish results.
+2. As a member, I can register a team for tournaments and view bracket progress.
 3. As a user, I can purchase top-up products via Stripe checkout and see order status.
 4. As a visitor, I can view leaderboards and top performers.
-5. As a member, I can view achievements earned from events/tournaments.
+5. As a member, I can view achievements earned from tournaments and top-up actions.
 
 ---
 
@@ -180,16 +240,14 @@
 5. As a community member, I can browse a gallery of highlights.
 
 ## Next Actions
-1. **User validation of Phase 2**:
-   - Verify UI + flows meet expectations (home/news/events/admin permissions).
-2. Start Phase 3 implementation:
-   - Tournament system (CRUD + bracket UI)
-   - Top-Up Center with Emergent Payments (Stripe)
-   - Leaderboards + achievements.
-3. Run `testing_agent_v3` after Phase 3 and fix all issues.
+1. **User validation of Phase 3**:
+   - Verify tournaments UI + bracket flow, top-up catalog, admin store/tournament tabs.
+2. Start Phase 4 implementation:
+   - Gallery, Recruitment workflow, Notifications, Global Search, polish.
+3. Run `testing_agent_v3` after Phase 4 and fix all issues.
 
 ## Success Criteria
 - ✅ **Phase 1:** `test_core.py` reliably outputs structured Moonton news + YouTube items + LLM summaries/tags in `poc_output.json`.
 - ✅ **Phase 2:** End-to-end platform foundation works: auth + RBAC + news/events + admin dashboard; ingestion buttons functional; responsive cyberpunk UI; tests pass.
-- **Phase 3:** Tournament lifecycle works end-to-end; Stripe checkout creates transactions and updates statuses; leaderboards + achievements display correctly.
+- ✅ **Phase 3:** Tournament lifecycle works end-to-end; Stripe checkout creates transactions and supports polling/webhook updates; leaderboards + achievements display correctly; tests pass.
 - **Phase 4:** Gallery/recruitment/notifications/search function end-to-end; full platform passes comprehensive testing with no broken routes.
