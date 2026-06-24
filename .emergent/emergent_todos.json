@@ -1,54 +1,22 @@
 [
   {
-    "content": "Phase 1: Get integration playbooks (Emergent LLM, Emergent Auth, Emergent Payments)",
+    "content": "Phase 1: POC validated (scraping + LLM)",
     "status": "completed"
   },
   {
-    "content": "Phase 1: Create test_core.py (Moonton news + YouTube RSS + LLM)",
+    "content": "Phase 2: Foundation App (Auth + RBAC + News + Events + Admin Dashboard)",
     "status": "completed"
   },
   {
-    "content": "Phase 1: Run POC and fix until passes",
+    "content": "Phase 2: End-to-end testing - 39/39 backend, all frontend flows passed",
     "status": "completed"
   },
   {
-    "content": "Phase 2: Get design guidelines from design_agent",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Implement backend (auth, RBAC, news, events, admin) - all user stories",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Implement frontend foundation (shell, theme, navbar, routing)",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Implement Home, News, Events pages",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Implement Members, Staff, Profile, Auth pages",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Implement Admin Dashboard (users, news, events, permissions)",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Implement stub pages for Tournaments/Top-Up/Leaderboard/Gallery/Recruitment/Contact",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: End-to-end testing via testing_agent_v3 + fix all bugs",
-    "status": "in_progress"
-  },
-  {
-    "content": "Phase 3: Tournaments + Top-Up + Leaderboard + Achievements",
+    "content": "Phase 3: Tournaments + Top-Up + Leaderboard + Achievements (pending user approval)",
     "status": "pending"
   },
   {
-    "content": "Phase 4: Gallery + Recruitment + Notifications + Search + Polish",
+    "content": "Phase 4: Gallery + Recruitment + Notifications + Search + Polish (pending)",
     "status": "pending"
   }
 ]
